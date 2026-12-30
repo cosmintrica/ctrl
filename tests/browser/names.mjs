@@ -237,7 +237,7 @@ Object.assign(PAGES, {
   "later-demo.ro/home": page(menu(`<p>${ANA}</p>${OUT}`, OUT)),
   "later-demo.ro/other": page(`<header><p>Signed in as ion@mail-demo.ro</p>${OUT}</header><h1>Shop</h1>`),
   // The marks of a program, which anybody can copy, and another name each time.
-  "flood-demo.ro/home": page(`<header>Signed in as <p id="who">a0@mail-demo.ro</p>${OUT}</header><h1>Shop</h1><script>let n=0;setInterval(()=>{const old=document.getElementById("claude-agent-glow-border");who.textContent="a"+(++n)+"@mail-demo.ro";if(old)return old.remove();const mark=document.createElement("div");mark.id="claude-agent-glow-border";document.body.append(mark)},600)</script>`),
+  "flood-demo.ro/home": page(`<header>Signed in as <p id="who">a0@mail-demo.ro</p>${OUT}</header><h1>Shop</h1><script>let n=Date.now()%1e6;setInterval(()=>{const old=document.getElementById("claude-agent-glow-border");who.textContent="a"+(++n)+"@mail-demo.ro";if(old)return old.remove();const mark=document.createElement("div");mark.id="claude-agent-glow-border";document.body.append(mark)},600)</script>`),
   "never-demo.ro/home": page(`<header><p>Signed in as ${ANA}</p>${OUT}</header><h1>Shop</h1><div id="claude-agent-glow-border"></div>`),
   // Made to be slow, as the page itself could do it.
   "labels-demo.ro/home": page(`<header>${OUT}</header><script>onload=()=>{const label=" ".repeat(10_000_000)+"x";for(let i=0;i<400;i++){const b=document.createElement("button");b.setAttribute("aria-label",label);document.body.append(b)}}</script>`),
@@ -495,11 +495,13 @@ try {
   test("a page cannot fill the log with names", async () => {
     const tab = await open("flood-demo.ro");
     const rows = async () => (await engine("activity", {})).filter(({ host }) => host === "flood-demo.ro");
-    await until(async () => (await rows()).some(({ times }) => times > 1), "a second look", 15_000);
+    const looks = async () => (await rows()).reduce((all, { times = 1 }) => all + times, 0);
+    await until(async () => (await looks()) > 1, "a second look", 15_000);
     await tab.reload();
-    const { times } = (await rows())[0];
-    await until(async () => (await rows()).some((row) => row.times > times), "a look after the next start", 15_000);
-    assert.equal((await rows()).length, 1);
+    const before = await looks();
+    await until(async () => (await looks()) > before, "a look after the next start", 15_000);
+    const days = (await rows()).map(({ at }) => new Date(at).toDateString());
+    assert.equal(days.length, new Set(days).size, "one row a day");
     await tab.close();
   });
 

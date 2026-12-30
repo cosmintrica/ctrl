@@ -77,6 +77,9 @@ describe("the list", () => {
     expect(addUse(uses, use({ at: NOON + 141 * MINUTE }))).toHaveLength(2);
     for (const other of [{ by: "claude" }, { did: "copied" }, { what: "code" }, { item: "mail" }, { host: "gist.github.com" }, { failed: true }, { beside: "claude" }] as const)
       expect(addUse(uses, use({ at: NOON + 81 * MINUTE, ...other })), JSON.stringify(other)).toHaveLength(2);
+    // A page can say another name each time that a program works in it.
+    const named = Array.from({ length: 50 }, (_, i) => use({ at: NOON + i, by: "claude", did: "worked", item: undefined, host: "shop.ro", user: `a${i}@example.com` }));
+    expect(named.reduce(addUse, [])).toMatchObject([{ user: "a0@example.com", times: 50 }]);
   });
   it("puts the row of a command right when Windows could not start it", () => {
     const ran = (more: Partial<Use> = {}) => use({ by: "program", name: "Claude Code", did: "ran", what: "key", command: "pnpm test", host: undefined, ...more });

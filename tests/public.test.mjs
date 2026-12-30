@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { build } from "vite";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { bundleAgent } from "../scripts/bundle-agent.mjs";
 import { builder, keysIn, leftovers, namesIn } from "../scripts/public.mjs";
 
@@ -129,9 +129,13 @@ describe("a build that anybody may get", () => {
   });
 });
 
-describe("the sources", () => {
-  const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" }).split("\0");
-  const sources = [...new Set(files)].filter((file) => file && existsSync(join(root, file))).map((file) => [file, readFileSync(join(root, file), "utf8")]);
+// Somebody who took the sources as a ZIP has no repository, and so nothing that could get into it.
+describe.skipIf(!existsSync(join(root, ".git")))("the sources", () => {
+  let sources;
+  beforeAll(() => {
+    const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" }).split("\0");
+    sources = [...new Set(files)].filter((file) => file && existsSync(join(root, file))).map((file) => [file, readFileSync(join(root, file), "utf8")]);
+  });
 
   // Without `names.local` there is nothing to look for, as on the computer of anybody else.
   it("name nobody either", () => {
