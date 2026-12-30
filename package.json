@@ -1,0 +1,47 @@
+{
+  "name": "ctrl",
+  "private": true,
+  "version": "2.9.0",
+  "type": "module",
+  "description": "One encrypted place for every account, API key and expiry date. Browser extension and PWA.",
+  "license": "GPL-3.0-only",
+  "repository": "github:cosmintrica/ctrl",
+  "packageManager": "pnpm@10.15.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "pnpm typecheck && node scripts/build.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/agent",
+    "test": "vitest run --dir tests",
+    "test:browser": "node scripts/build.mjs --e2e && node tests/browser/run.mjs",
+    "store": "node scripts/store.mjs",
+    "agents": "node scripts/agents.mjs",
+    "icons": "node scripts/icons.mjs",
+    "logos": "node scripts/logos.mjs",
+    "web": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource-variable/geist-mono": "^6.0.0",
+    "fflate": "^0.8.4",
+    "hash-wasm": "^4.13.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tldts": "^7.6.10",
+    "uqr": "^0.1.3"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

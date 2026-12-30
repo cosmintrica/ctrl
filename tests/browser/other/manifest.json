@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Another list",
+  "version": "1.0",
+  "description": "Stands in for another extension that keeps passwords. Only for the tests of CTRL.",
+  "permissions": ["privacy"],
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [{ "matches": ["https://*/*"], "js": ["page.js"], "all_frames": true }],
+  "web_accessible_resources": [{ "resources": ["list.html"], "matches": ["https://*/*"] }]
+}

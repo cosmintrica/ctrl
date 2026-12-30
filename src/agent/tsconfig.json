@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": ["node", "chrome", "vite/client"] },
+  "include": [".", "../../tests/apps.test.ts", "../../tests/bridge.test.ts", "../../tests/run.test.ts", "../../tests/file.test.ts"],
+  "exclude": []
+}

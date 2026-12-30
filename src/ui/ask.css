@@ -1,0 +1,65 @@
+/* The window with the questions about programs. A chrome disc marks what an AI does. */
+.ask { display: grid; grid-template-rows: auto 1fr; min-height: 100dvh; }
+.ask > header { position: relative; display: grid; justify-items: center; gap: 7px; padding: 18px 22px; border-radius: 0 0 20px 20px; box-shadow: 0 1px 0 rgb(255 255 255 / 0.1), 0 12px 28px -12px #000; text-align: center; }
+.ask-top { position: absolute; inset: 16px 20px auto; display: flex; align-items: center; justify-content: space-between; min-height: 24px; color: var(--dim); font-size: 14px; font-weight: 550; }
+.ask-top .mark { color: var(--ink); }
+.ask-face { position: relative; margin-bottom: 5px; }
+.ask-face .ring { color: var(--calm); }
+.ask-face.near .ring { color: var(--near); }
+.ask-bot { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--chrome); color: var(--on-chrome); box-shadow: var(--bevel); }
+.ask-face .ask-bot { width: 58px; height: 58px; }
+.ask-face .ask-bot.badge { position: absolute; right: -6px; bottom: -4px; width: 34px; height: 34px; box-shadow: inset 0 1px 0 #fff, 0 0 0 4px var(--hero); }
+.ask-face:not(:has(.ring)) .ask-bot.badge { right: -16px; bottom: -12px; }
+.ask h1 { font-size: 25px; overflow-wrap: anywhere; }
+.ask header p { color: var(--dim); text-wrap: balance; }
+.ask > section { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; width: min(460px, 100%); margin-inline: auto; padding: 16px 20px 18px; }
+.ask-warning { display: flex; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--near-soft); font-size: 14px; }
+.ask-warning svg { margin-top: 1px; color: var(--near); }
+.ask-warning span, .ask .meta { min-width: 0; overflow-wrap: anywhere; }
+.ask-accounts { display: grid; padding: 5px; border-radius: 14px; background: var(--card); box-shadow: var(--lift); }
+.ask-accounts > * { display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 44px; padding: 0 11px; border-radius: 10px; }
+.ask-accounts button:not(:disabled):hover { background: var(--soft); }
+.ask-accounts .tickbox { flex: none; }
+.ask-accounts b { flex: 1 1 auto; min-width: 0; overflow: hidden; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.ask-accounts b + span { flex: none; max-width: 42%; overflow: hidden; color: var(--dim); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.ask-keys > button { min-height: 34px; }
+.ask-keys > button:not(:disabled) { min-height: 44px; }
+.ask-keys > p { flex-wrap: wrap; gap: 2px 14px; min-height: 0; padding: 0 11px 7px; color: var(--dim); font-size: 13px; }
+.ask-keys > p code { font-family: var(--mono); overflow-wrap: anywhere; }
+.ask-uses > p { flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 9px 11px 5px; }
+.ask-uses > p b { flex: 0 1 auto; font-weight: 600; }
+.ask-uses > p span { min-width: 0; color: var(--dim); font-size: 13.5px; overflow-wrap: anywhere; }
+.ask-uses > p span:last-child:not(:nth-child(2)) { flex: 1 1 100%; }
+.ask-uses > div { flex-wrap: wrap; gap: 0 11px; padding: 6px 11px; transition: opacity 0.12s; }
+.ask-uses > div.off { opacity: 0.5; }
+.ask-uses label { display: flex; align-items: center; gap: 11px; flex: 1 1 100%; min-width: 0; cursor: pointer; }
+.ask-uses input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ask-uses input:focus-visible + .tickbox { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ask-uses label > span:last-child { display: grid; min-width: 0; line-height: 1.35; }
+.ask-uses label b + span { max-width: none; font-size: 13.5px; }
+.ask-uses select { width: calc(100% - 74px); height: 38px; margin: 5px 0 4px 74px; padding-left: 10px; }
+.ask-command { max-height: 214px; overflow: auto; padding: 13px 16px; border-radius: 12px; background: var(--slot); box-shadow: var(--cut); }
+.ask-command code { display: block; font: 500 13.5px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+/* Each sign stands where it stands in the text, also those of alphabets that are read from
+   the right. Else the parts of a path could change places. */
+.ask-command code, .ask-place b { direction: ltr; unicode-bidi: bidi-override; }
+.ask-place { display: grid; gap: 2px; margin-top: -4px; padding-inline: 16px; color: var(--dim); font-size: 13px; overflow-wrap: anywhere; }
+.ask-place b { font-weight: 550; color: var(--ink); }
+.ask-place > b { color: var(--near); }
+/* However much there is to read, the answer stays in sight. */
+.ask-answer { position: sticky; bottom: 0; display: grid; gap: 10px; margin: 0 -20px -18px; padding: 4px 20px 18px; background: var(--sheet); }
+.ask-answer::before { content: ""; position: absolute; inset: -12px 0 auto; height: 12px; background: linear-gradient(transparent, var(--sheet)); pointer-events: none; }
+.ask-answer form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
+.ask-answer form .btn { min-width: 104px; min-height: 44px; }
+.ask-answer > .link { justify-self: center; min-height: 36px; }
+.ask-other { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.ask-other .btn { padding: 0 10px; }
+.ask-waiting { display: flex; align-items: center; gap: 13px; padding: 12px 18px 12px 14px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--calm), 0 0 26px color-mix(in oklab, var(--calm), transparent 82%); }
+.ask-waiting > span:nth-child(2) { flex: 1; min-width: 0; }
+.ask-waiting b { display: block; font-weight: 600; }
+.ask-waiting b + span { color: var(--dim); font-size: 14px; }
+.popup .ask-waiting { width: calc(100% - 20px); margin: 12px 10px 0; }
+.today > .ask-waiting { width: 100%; }
+@media (max-width: 860px) {
+  .today > .ask-waiting { width: calc(100% - 2 * var(--side)); margin-inline: var(--side); }
+}

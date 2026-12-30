@@ -1,0 +1,41 @@
+name: Something does not work
+description: A fault, or something that is hard to understand
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everybody can read this.** Do not put in a password, a key, a code, a backup or an export, and no picture that shows one.
+        If somebody could get at the passwords of others with what you found, please [report it in private](https://github.com/cosmintrica/ctrl/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you saw, and what should have happened.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of CTRL
+      description: It is in Settings, About.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Edge on Windows 11, with its version
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: The address of the page, if it is about one
+      description: Only if everybody may know it.
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Before you send it
+      options:
+        - label: Nothing in here is secret.
+          required: true

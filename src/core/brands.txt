@@ -1,0 +1,724 @@
+Google/Google Workspace|google.com google.ro accounts.google.com
+Gmail|mail.google.com gmail.com
+Google Drive/Drive?|drive.google.com
+YouTube|youtube.com youtu.be
+Google Cloud|cloud.google.com console.cloud.google.com
+Google AI Studio/Gemini|aistudio.google.com gemini.google.com
+Google Play|play.google.com
+Firebase|firebase.google.com console.firebase.google.com
+Microsoft|microsoft.com live.com microsoftonline.com msn.com
+Outlook?|outlook.live.com outlook.com outlook.office.com outlook.office365.com
+Microsoft 365/Office 365/Office?/M365|office.com microsoft365.com office365.com m365.cloud.microsoft
+Azure/Microsoft Azure|azure.microsoft.com portal.azure.com windowsazure.com
+*Microsoft Teams/Teams?|teams.microsoft.com teams.live.com
+OneDrive|onedrive.live.com onedrive.com
+*SharePoint|sharepoint.com
+Xbox|xbox.com
+Bing|bing.com
+Apple/Apple ID/Apple Account|apple.com appleid.apple.com
+iCloud|icloud.com
+Facebook|facebook.com fb.com
+Messenger?|messenger.com
+Instagram|instagram.com
+WhatsApp|whatsapp.com
+Threads?|threads.net threads.com
+Meta?|meta.com
+Amazon/Amazon Prime|amazon.com amazon.de amazon.co.uk amazon.fr amazon.it amazon.es amazon.nl amazon.pl amazon.se amazon.com.be amazon.ca amazon.com.tr amazon.ie
+AWS/Amazon Web Services|aws.amazon.com console.aws.amazon.com signin.aws.amazon.com
+Audible|audible.com audible.de audible.co.uk
+Prime Video|primevideo.com
+Twitch|twitch.tv
+IMDb|imdb.com
+X?/Twitter|x.com twitter.com
+LinkedIn|linkedin.com
+TikTok|tiktok.com
+Snapchat|snapchat.com
+Pinterest|pinterest.com pinterest.ro
+Reddit|reddit.com
+Discord?|discord.com discord.gg
+Telegram|telegram.org web.telegram.org t.me
+Signal?|signal.org
+Slack?|slack.com
+Zoom?|zoom.us zoom.com
+Quora|quora.com
+Tumblr|tumblr.com
+Medium?|medium.com
+Substack|substack.com
+Patreon|patreon.com
+Bluesky|bsky.app
+Mastodon|mastodon.social joinmastodon.org
+Meetup|meetup.com
+Tinder|tinder.com
+Badoo|badoo.com
+Bumble|bumble.com
+Viber|viber.com
+OpenAI|openai.com platform.openai.com
+ChatGPT|chatgpt.com
+Claude/Claude Code|claude.ai claude.com platform.claude.com
+Anthropic|anthropic.com
+Perplexity|perplexity.ai
+Mistral|mistral.ai
+Hugging Face/HuggingFace|huggingface.co
+Midjourney|midjourney.com
+xAI|x.ai
+Grok|grok.com
+DeepSeek|deepseek.com chat.deepseek.com
+Groq|groq.com
+OpenRouter|openrouter.ai
+Replicate?|replicate.com
+ElevenLabs|elevenlabs.io
+Suno?|suno.com
+Runway?|runwayml.com
+Cursor?|cursor.com
+Lovable?|lovable.dev
+Poe?|poe.com
+Leonardo.Ai|leonardo.ai
+Tripo|tripo3d.ai
+Fireworks AI|fireworks.ai
+Together AI?|together.ai
+Cohere?|cohere.com
+Stability AI|stability.ai
+Pinecone|pinecone.io
+LangChain|langchain.com smith.langchain.com
+GitHub|github.com
+*GitLab|gitlab.com
+*Bitbucket|bitbucket.org
+*Atlassian/Confluence|atlassian.com atlassian.net id.atlassian.com
+Trello|trello.com
+Cloudflare|cloudflare.com dash.cloudflare.com
+Vercel|vercel.com
+Netlify|netlify.com
+*Supabase|supabase.com
+Render?|render.com
+Railway?|railway.com railway.app
+Heroku|heroku.com
+Fly.io|fly.io
+DigitalOcean/Digital Ocean|digitalocean.com
+Hetzner|hetzner.com hetzner.cloud
+Linode|linode.com
+Vultr|vultr.com
+OVHcloud/OVH|ovhcloud.com ovh.com
+Contabo|contabo.com
+Oracle|oracle.com
+IBM|ibm.com
+*Docker|docker.com hub.docker.com
+npm|npmjs.com
+PyPI|pypi.org
+NuGet|nuget.org
+Stack Overflow/StackOverflow|stackoverflow.com
+Stack Exchange|stackexchange.com
+Postman?|postman.com postman.co getpostman.com
+Figma|figma.com
+Notion?|notion.so notion.com
+Linear?|linear.app
+*Sentry?|sentry.io
+Datadog|datadoghq.com datadoghq.eu
+*Grafana|grafana.com
+PagerDuty|pagerduty.com
+New Relic|newrelic.com
+*MongoDB|mongodb.com
+*Redis|redis.io redis.com
+Neon?|neon.tech neon.com
+PlanetScale|planetscale.com
+Upstash|upstash.com
+Algolia|algolia.com
+*Auth0|auth0.com
+*Okta|okta.com
+Clerk?|clerk.com
+Expo?|expo.dev
+JetBrains|jetbrains.com
+Replit|replit.com
+CodePen|codepen.io
+Tailscale|tailscale.com
+ngrok|ngrok.com
+Databricks|databricks.com
+Snowflake|snowflake.com
+Airtable|airtable.com
+Zapier|zapier.com
+Make?|make.com
+*n8n|n8n.io
+Twilio|twilio.com
+SendGrid|sendgrid.com
+Mailgun|mailgun.com
+Resend|resend.com
+Postmark|postmarkapp.com
+Brevo|brevo.com
+Mailchimp|mailchimp.com
+HubSpot|hubspot.com
+*Salesforce|salesforce.com
+Intercom|intercom.com
+Segment?|segment.com
+Mixpanel|mixpanel.com
+Mapbox|mapbox.com
+Unity?|unity.com
+Unreal Engine|unrealengine.com
+Blender?|blender.org
+*WordPress/Word Press|wordpress.com wordpress.org
+Webflow|webflow.com
+Wix|wix.com
+Squarespace|squarespace.com
+Framer?|framer.com
+*Shopify|shopify.com
+WooCommerce|woocommerce.com
+Gumroad|gumroad.com
+Product Hunt|producthunt.com
+Kaggle|kaggle.com
+LeetCode|leetcode.com
+freeCodeCamp|freecodecamp.org
+Raspberry Pi|raspberrypi.com
+Arduino|arduino.cc
+*Home Assistant/Nabu Casa|home-assistant.io nabucasa.com
+Let's Encrypt|letsencrypt.org
+Namecheap|namecheap.com
+GoDaddy|godaddy.com
+Porkbun|porkbun.com
+Name.com?|name.com
+Hostinger|hostinger.com hostinger.ro
+Gandi|gandi.net
+*Fortinet/FortiGate/FortiClient/FortiCloud/FortiManager/FortiAnalyzer/FortiSwitch/FortiAP|fortinet.com forticloud.com support.fortinet.com
+*Cisco|cisco.com
+*Meraki/Cisco Meraki|meraki.com meraki.cisco.com
+*Ubiquiti/UniFi/UBNT|ui.com ubnt.com unifi.ui.com
+*MikroTik/Mikrotik Winbox/RouterOS|mikrotik.com
+*TP-Link/TPLink/Omada/Tapo|tp-link.com
+ASUS|asus.com
+Dell|dell.com
+HP?|hp.com
+HPE|hpe.com
+Lenovo|lenovo.com
+*Synology/DiskStation|synology.com
+*QNAP|qnap.com
+*Zabbix|zabbix.com
+*PRTG/Paessler|paessler.com
+*SolarWinds|solarwinds.com
+*Veeam|veeam.com
+*VMware/ESXi/vCenter/vSphere|vmware.com
+*Proxmox/Proxmox VE|proxmox.com
+Broadcom|broadcom.com
+*Citrix|citrix.com
+Red Hat|redhat.com
+Ubuntu|ubuntu.com
+SUSE|suse.com
+TeamViewer|teamviewer.com
+AnyDesk|anydesk.com
+*RustDesk|rustdesk.com
+Splashtop|splashtop.com
+*ConnectWise/ScreenConnect|connectwise.com
+NinjaOne|ninjaone.com
+*Freshworks/Freshdesk/Freshservice|freshworks.com freshdesk.com freshservice.com
+*Zendesk|zendesk.com
+*ServiceNow|servicenow.com
+Bitdefender/GravityZone|bitdefender.com bitdefender.ro central.bitdefender.com
+ESET|eset.com
+Kaspersky|kaspersky.com
+Malwarebytes|malwarebytes.com
+Norton|norton.com
+McAfee|mcafee.com
+*Sophos|sophos.com
+CrowdStrike|crowdstrike.com
+*Palo Alto Networks/Palo Alto/GlobalProtect|paloaltonetworks.com
+Acronis|acronis.com
+*Lansweeper|lansweeper.com
+*ManageEngine|manageengine.com
+Zoho|zoho.com zoho.eu
+*Odoo|odoo.com
+*SAP|sap.com
+NVIDIA|nvidia.com
+AMD|amd.com
+Intel|intel.com
+Logitech/Logi|logitech.com logi.com
+Razer|razer.com
+Corsair|corsair.com
+Samsung|samsung.com account.samsung.com
+Huawei|huawei.com
+Xiaomi/Mi Account|mi.com xiaomi.com
+Sony|sony.com
+LG?|lg.com
+Philips?|philips.com
+*Bitwarden|bitwarden.com vault.bitwarden.com vault.bitwarden.eu
+1Password|1password.com 1password.eu
+LastPass|lastpass.com
+Dashlane|dashlane.com
+Proton/ProtonMail/Proton Mail/ProtonVPN/Proton VPN|proton.me account.proton.me protonmail.com
+Proton Pass|pass.proton.me
+NordPass|nordpass.com
+Keeper?|keepersecurity.com
+KeePass|keepass.info
+KeePassXC|keepassxc.org
+RoboForm|roboform.com
+Enpass|enpass.io
+NordVPN|nordvpn.com nordaccount.com
+Surfshark|surfshark.com
+ExpressVPN|expressvpn.com
+Mullvad|mullvad.net
+Yahoo|yahoo.com login.yahoo.com mail.yahoo.com
+Yandex|yandex.com yandex.ru
+Mail.ru|mail.ru
+Tuta|tuta.com
+Fastmail|fastmail.com
+GMX|gmx.net gmx.com
+Have I Been Pwned|haveibeenpwned.com
+Firefox|firefox.com mozilla.org
+Brave?|brave.com
+Opera?|opera.com
+Vivaldi|vivaldi.com
+DuckDuckGo|duckduckgo.com
+Dropbox|dropbox.com
+Box?|box.com
+MEGA?|mega.io mega.nz
+WeTransfer|wetransfer.com
+Canva|canva.com
+Adobe|adobe.com account.adobe.com
+Miro|miro.com
+Evernote|evernote.com
+Todoist|todoist.com
+Asana|asana.com
+ClickUp|clickup.com
+monday.com|monday.com
+Calendly|calendly.com
+DocuSign|docusign.com
+Typeform|typeform.com
+SurveyMonkey|surveymonkey.com
+Grammarly|grammarly.com
+DeepL|deepl.com
+Envato|envato.com themeforest.net
+Freepik|freepik.com
+Shutterstock|shutterstock.com
+Dribbble|dribbble.com
+Behance|behance.net
+Unsplash|unsplash.com
+Fiverr|fiverr.com
+Upwork?|upwork.com
+Freelancer|freelancer.com
+Indeed?|indeed.com
+Glassdoor|glassdoor.com
+PayPal|paypal.com paypal.me
+Stripe|stripe.com dashboard.stripe.com
+Revolut|revolut.com app.revolut.com
+Wise?|wise.com
+Payoneer|payoneer.com
+Skrill|skrill.com
+Klarna|klarna.com
+N26|n26.com
+Western Union|westernunion.com
+Visa|visa.com
+Mastercard|mastercard.com
+American Express|americanexpress.com
+Binance|binance.com
+Coinbase|coinbase.com
+Kraken?|kraken.com
+Bybit|bybit.com
+OKX|okx.com
+Crypto.com|crypto.com
+Ledger?|ledger.com
+MetaMask|metamask.io
+eToro|etoro.com
+Trading 212/Trading212|trading212.com
+XTB|xtb.com
+Interactive Brokers/IBKR|interactivebrokers.com interactivebrokers.co.uk interactivebrokers.ie
+TradingView|tradingview.com
+eBay|ebay.com ebay.de ebay.co.uk ebay.fr ebay.it
+AliExpress|aliexpress.com
+Temu|temu.com
+SHEIN|shein.com
+Etsy|etsy.com
+Zalando|zalando.com zalando.ro zalando.de
+IKEA|ikea.com
+Decathlon|decathlon.com decathlon.ro
+Nike|nike.com
+Adidas|adidas.com adidas.ro
+Zara|zara.com
+H&M|hm.com
+Walmart|walmart.com
+Best Buy|bestbuy.com
+Kickstarter|kickstarter.com
+Vinted|vinted.com vinted.ro
+Trustpilot|trustpilot.com
+Netflix|netflix.com
+Disney+/Disney Plus|disneyplus.com
+HBO Max/HBO/Max?|hbomax.com max.com
+SkyShowtime|skyshowtime.com
+Spotify|spotify.com open.spotify.com accounts.spotify.com
+Deezer|deezer.com
+SoundCloud|soundcloud.com
+Tidal?|tidal.com
+Vimeo|vimeo.com
+Crunchyroll|crunchyroll.com
+*Plex?|plex.tv app.plex.tv
+Steam?|steampowered.com store.steampowered.com steamcommunity.com
+Epic Games/Fortnite|epicgames.com
+Rockstar Games/Rockstar/GTA/GTA Online|rockstargames.com socialclub.rockstargames.com
+EA?/EA App/Electronic Arts/Origin?|ea.com
+Ubisoft/Ubisoft Connect/Uplay|ubisoft.com ubi.com
+Blizzard/Battle.net|blizzard.com battle.net
+Riot Games|riotgames.com
+League of Legends|leagueoflegends.com
+Valorant|playvalorant.com
+PlayStation/PSN|playstation.com
+Nintendo|nintendo.com
+Roblox?|roblox.com
+Minecraft|minecraft.net
+GOG|gog.com
+itch.io|itch.io
+Humble Bundle|humblebundle.com
+FACEIT|faceit.com
+Garmin|garmin.com connect.garmin.com
+Strava|strava.com
+GoPro|gopro.com
+DJI|dji.com
+Udemy|udemy.com
+Coursera|coursera.org
+Duolingo|duolingo.com
+Khan Academy|khanacademy.org
+Wikipedia|wikipedia.org
+Goodreads|goodreads.com
+Booking.com/Booking|booking.com
+Airbnb|airbnb.com
+Tripadvisor|tripadvisor.com
+Expedia|expedia.com
+Skyscanner|skyscanner.net skyscanner.ro skyscanner.com
+Ryanair|ryanair.com
+Wizz Air|wizzair.com
+Lufthansa|lufthansa.com
+TAROM|tarom.ro
+Uber|uber.com
+Bolt?|bolt.eu
+Glovo|glovoapp.com
+Waze|waze.com
+DHL|dhl.com
+UPS|ups.com
+FedEx|fedex.com
+DPD|dpd.com dpd.ro
+Tesla|tesla.com
+eMAG|emag.ro emag.bg emag.hu
+Fashion Days|fashiondays.ro
+Altex|altex.ro
+Media Galaxy/MediaGalaxy|mediagalaxy.ro
+PC Garage/PCGarage|pcgarage.ro
+evoMAG|evomag.ro
+CEL.ro?/CEL|cel.ro
+OLX|olx.ro olx.pl olx.bg olx.pt
+Autovit|autovit.ro
+Storia|storia.ro
+Imobiliare.ro/Imobiliare|imobiliare.ro
+Dedeman|dedeman.ro
+Leroy Merlin|leroymerlin.ro
+Hornbach|hornbach.ro
+JYSK|jysk.ro
+Vivre|vivre.ro
+Elefant?|elefant.ro
+Libris|libris.ro
+Cărturești|carturesti.ro
+About You|aboutyou.ro
+Answear|answear.ro
+Epantofi|epantofi.ro
+Notino|notino.ro
+Sephora|sephora.ro
+Dr. Max|drmax.ro
+Catena?|catena.ro
+Farmacia Tei|farmaciatei.ro
+Kaufland|kaufland.ro kaufland.de
+Lidl|lidl.ro lidl.de
+Carrefour|carrefour.ro
+Auchan|auchan.ro
+Mega Image|mega-image.ro
+PENNY|penny.ro
+Profi?|profi.ro
+Freshful|freshful.ro
+Sezamo|sezamo.ro
+Wolt/Tazz|wolt.com tazz.ro
+Banca Transilvania/BT?/BT Pay/NeoBT/BT Go|bancatransilvania.ro btrl.ro goapp.bancatransilvania.ro
+BCR/George?|bcr.ro george.bcr.ro
+BRD/YouBRD|brd.ro mybrdnet.ro
+ING/Home'Bank/Homebank|ing.ro homebank.ro ing.com
+Raiffeisen Bank/Raiffeisen|raiffeisen.ro
+UniCredit|unicredit.ro
+CEC Bank/CEC?|cec.ro
+Libra Bank|librabank.ro
+Salt Bank|salt.bank
+tbi bank|tbibank.ro
+ANAF/SPV|anaf.ro
+Ghișeul.ro/Ghișeul|ghiseul.ro
+ROeID|roeid.ro
+Digi/RCS RDS/Digi Online/DigiTV|digi.ro
+Orange|orange.ro orange.com
+Vodafone|vodafone.ro vodafone.com
+Telekom/Telekom Romania|telekom.ro telekom.com telekom.de
+Hidroelectrica|hidroelectrica.ro
+PPC/Enel|ppcenergy.ro
+E.ON/EON|eon.ro eon.com
+ENGIE|engie.ro engie.com
+Electrica|electrica.ro electricafurnizare.ro
+FAN Courier/FANCourier/Fan?|fancourier.ro
+Sameday|sameday.ro
+Cargus|cargus.ro
+Poșta Română|posta-romana.ro
+CFR Călători/CFR|cfrcalatori.ro
+Regina Maria|reginamaria.ro
+MedLife|medlife.ro
+Synevo|synevo.ro
+eJobs|ejobs.ro
+BestJobs|bestjobs.eu
+Hipo?|hipo.ro
+iaBilet|iabilet.ro
+Eventim|eventim.ro
+Digi24|digi24.ro
+HotNews|hotnews.ro
+G4Media|g4media.ro
+Pro TV|protv.ro
+VOYO|voyo.ro
+Antena 1|a1.ro
+Antena Play|antenaplay.ro
+Superbet|superbet.ro
+Betano|betano.ro
+Softpedia|softpedia.com
+SmartBill|smartbill.ro
+FGO|fgo.ro
+Netopia|netopia-payments.com
+ROTLD|rotld.ro
+Hostico|hostico.ro
+Romarg|romarg.ro
+TransferGo|transfergo.com
+Fish Trophy|fishtrophy.ro
+Edge?/Microsoft Edge|microsoftedge.microsoft.com
+Chrome?/Google Chrome|chrome.google.com chromewebstore.google.com
+Safari?|
+Apple Passwords?/Passwords|
+Trendyol|trendyol.com
+Pepco|pepco.eu pepco.ro
+Douglas|douglas.ro douglas.de
+Bookzone|bookzone.ro
+Humanitas|humanitas.ro
+Cinema City|cinemacity.ro
+Vola?|vola.ro
+BlaBlaCar|blablacar.ro blablacar.com
+FlixBus|flixbus.ro flixbus.com
+Edenred|edenred.ro edenred.com
+Pluxee|pluxee.ro pluxeegroup.com
+Pago?|pago.ro
+Allianz|allianztiriac.ro allianz.ro allianz.com
+NN?|nn.ro
+Omniasig|omniasig.ro
+Garanti BBVA|garantibbva.ro
+Patria Bank|patriabank.ro
+Intesa Sanpaolo|intesasanpaolobank.ro
+OMV|omv.ro omv.com
+Petrom|petrom.ro
+Rompetrol|rompetrol.ro
+MOL?|molromania.ro
+Dacia?|dacia.ro
+Renault|renault.ro
+BMW|bmw.ro bmw.com
+Volkswagen|volkswagen.ro volkswagen.com
+HelpNet|helpnet.ro
+Farmacia Dona|farmaciiledona.ro
+Sanador|sanador.ro
+Bringo|bringo.ro
+Metro?|metro.ro
+Selgros|selgros.ro
+CNAS|cnas.ro
+edu.ro|edu.ro
+Linktree|linktr.ee
+Buy Me a Coffee|buymeacoffee.com
+Ko-fi|ko-fi.com
+Imgur|imgur.com
+Giphy|giphy.com
+Gravatar|gravatar.com
+Flickr|flickr.com
+DeviantArt|deviantart.com
+ArtStation|artstation.com
+Sketchfab|sketchfab.com
+Thingiverse|thingiverse.com
+Printables/Prusa|printables.com
+Bambu Lab|bambulab.com makerworld.com
+CurseForge|curseforge.com
+Nexus Mods|nexusmods.com
+Chess.com|chess.com
+Lichess|lichess.org
+Wargaming|wargaming.net worldoftanks.eu
+Activision|activision.com
+Supercell|supercell.com
+Kinguin|kinguin.net
+G2A|g2a.com
+Instant Gaming|instant-gaming.com
+Kick?|kick.com
+Dailymotion|dailymotion.com
+Last.fm|last.fm
+Shazam?|shazam.com
+Bandcamp|bandcamp.com
+Apple Music|music.apple.com
+CapCut|capcut.com
+Figshare|figshare.com
+ORCID|orcid.org
+Academia.edu|academia.edu
+ResearchGate|researchgate.net
+Codecademy|codecademy.com
+edX|edx.org
+Skillshare|skillshare.com
+MasterClass|masterclass.com
+Brilliant|brilliant.org
+Quizlet|quizlet.com
+*Moodle|moodle.org
+Power BI|app.powerbi.com powerbi.com
+*Jira|jira.atlassian.com
+Statuspage|statuspage.io
+UptimeRobot|uptimerobot.com
+Pingdom|pingdom.com
+Better Stack|betterstack.com
+*Elastic/Kibana/Elasticsearch|elastic.co
+*Splunk|splunk.com
+*Wazuh|wazuh.com
+*Netgate/pfSense|netgate.com
+*OPNsense|opnsense.org
+*SonicWall|sonicwall.com
+*WatchGuard|watchguard.com
+*Check Point|checkpoint.com
+Mimecast|mimecast.com
+Barracuda|barracuda.com
+Proofpoint|proofpoint.com
+KnowBe4|knowbe4.com
+Duo?|duo.com duosecurity.com
+Yubico|yubico.com
+*Keycloak|keycloak.org
+HashiCorp|hashicorp.com
+*Jenkins|jenkins.io
+CircleCI|circleci.com
+*SonarQube|sonarsource.com sonarcloud.io
+Snyk|snyk.io
+Codecov|codecov.io
+*Hikvision|hikvision.com
+D-Link|dlink.com
+NETGEAR|netgear.com
+Zyxel|zyxel.com
+APC/Schneider Electric|apc.com
+Epson|epson.com
+Canon?|canon.com
+Brother?|brother.com
+Backblaze|backblaze.com
+Wasabi|wasabi.com
+Dynadot|dynadot.com
+DuckDNS|duckdns.org
+No-IP|noip.com
+*Plausible|plausible.io
+*Matomo|matomo.org
+*PostHog|posthog.com
+LaunchDarkly|launchdarkly.com
+Contentful|contentful.com
+Sanity?|sanity.io
+*Ghost?|ghost.org
+*Directus|directus.io
+*Appwrite|appwrite.io
+Convex?|convex.dev
+Turso|turso.tech
+CockroachDB|cockroachlabs.com
+*ClickHouse|clickhouse.com
+Cloudinary|cloudinary.com
+Paddle?|paddle.com
+Lemon Squeezy|lemonsqueezy.com
+RevenueCat|revenuecat.com
+OneSignal|onesignal.com
+Pusher?|pusher.com
+Vonage|vonage.com
+Plaid|plaid.com
+Square?|squareup.com
+Adyen|adyen.com
+Mollie|mollie.com
+Deepgram|deepgram.com
+AssemblyAI|assemblyai.com
+Cerebras|cerebras.ai
+Windsurf/Codeium|windsurf.com
+Bolt.new|bolt.new
+v0|v0.dev v0.app
+Gamma?|gamma.app
+HeyGen|heygen.com
+Synthesia|synthesia.io
+Luma?|lumalabs.ai
+Civitai|civitai.com
+RunPod|runpod.io
+Vast.ai|vast.ai
+Azure DevOps|dev.azure.com visualstudio.com
+*Nextcloud|nextcloud.com
+*ownCloud|owncloud.com
+*Portainer|portainer.io
+*Kubernetes/K8s|kubernetes.io
+*Rancher|rancher.com
+*Argo CD/ArgoCD|argoproj.io
+*Traefik|traefik.io
+*NGINX/Nginx Proxy Manager|nginx.com nginx.org
+Apache|apache.org
+*RabbitMQ|rabbitmq.com
+*MinIO|min.io
+*PostgreSQL/Postgres/pgAdmin|postgresql.org pgadmin.org
+*MySQL|mysql.com
+*MariaDB|mariadb.org mariadb.com
+*phpMyAdmin|phpmyadmin.net
+*cPanel/WHM|cpanel.net
+*Plesk|plesk.com
+*DirectAdmin|directadmin.com
+*Webmin|webmin.com
+*TrueNAS|truenas.com
+*Unraid|unraid.net
+*Jellyfin|jellyfin.org
+*Emby|emby.media
+*Pi-hole/Pihole|pi-hole.net
+*AdGuard|adguard.com
+*Mattermost|mattermost.com
+*Rocket.Chat|rocket.chat
+*Redmine|redmine.org
+*Gitea|gitea.com about.gitea.com
+*Forgejo/Codeberg|forgejo.org codeberg.org
+*Nagios|nagios.com nagios.org
+*Icinga|icinga.com
+*Checkmk|checkmk.com
+*LibreNMS|librenms.org
+*NetBox|netboxlabs.com
+*GLPI|glpi-project.org
+*osTicket|osticket.com
+*Zammad|zammad.com
+*Roundcube|roundcube.net
+*Zimbra|zimbra.com
+*mailcow|mailcow.email
+*Guacamole|guacamole.apache.org
+*WireGuard|wireguard.com
+*OpenVPN|openvpn.net
+ZeroTier|zerotier.com
+*Vaultwarden|vaultwarden.net
+*BookStack|bookstackapp.com
+*Joomla|joomla.org
+*Drupal|drupal.org
+*PrestaShop|prestashop.com
+*Magento/Adobe Commerce|magento.com
+*OpenCart|opencart.com
+*Uptime Kuma|uptimekuma.org uptime.kuma.pet
+*Netdata|netdata.cloud
+*Prometheus|prometheus.io
+*InfluxDB|influxdata.com
+Windows Admin Center/Windows|windows.com
+*Exchange/OWA|exchange.microsoft.com
+Visual Studio/VS Code|code.visualstudio.com visualstudio.microsoft.com
+Ruckus|ruckusnetworks.com
+Aruba/Aruba Central|arubanetworks.com
+*Dahua|dahuasecurity.com
+*Axis|axis.com
+Reolink|reolink.com
+*Yealink|yealink.com
+*3CX|3cx.com
+Genesys|genesys.com
+RingCentral|ringcentral.com
+Atera|atera.com
+N-able/N-central|n-able.com
+Datto|datto.com
+Kaseya|kaseya.com
+Action1|action1.com
+*Tenable/Nessus|tenable.com
+Qualys|qualys.com
+Rapid7|rapid7.com
+VirusTotal|virustotal.com
+Shodan|shodan.io
+Hack The Box|hackthebox.com
+TryHackMe|tryhackme.com
+CompTIA|comptia.org
+Pearson VUE|pearsonvue.com
+Credly|credly.com
+Codeforces|codeforces.com
+HackerRank|hackerrank.com

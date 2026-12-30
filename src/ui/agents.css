@@ -1,0 +1,51 @@
+/* AIs on this computer: who is connected, what they may do, how to connect one. */
+.at-work { display: grid; gap: 14px; }
+.at-work ul { display: grid; gap: 12px; }
+.at-work li { display: flex; gap: 12px; }
+.at-work li > div { flex: 1; min-width: 0; }
+.at-work b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.at-work li span:not(.use-bot) { display: block; color: var(--dim); font-size: 14.5px; }
+.at-work li .link { display: inline; min-height: 0; padding-block: 9px; margin-block: -9px; }
+.at-work > .btn { justify-self: start; }
+.card > .at-work + .list { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); }
+.at-work-line { display: flex; align-items: center; gap: 11px; margin: 14px 10px 0; padding: 8px 8px 8px 12px; border-radius: 12px; background: var(--card); box-shadow: var(--lift); }
+.at-work-line > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.setting + :is(.install, .quiet, .connect, .at-work, .steps, .ais), :is(.steps, .ais, .install) + :is(.connect, .install), .connect + .at-work { margin-top: 6px; padding-top: 18px; border-top: 1px solid var(--line); }
+.steps + :is(.connect, .install), .ais + :is(.connect, .install), .install + .connect { margin-top: 18px; }
+.steps { gap: 16px; }
+.steps li { min-height: 30px; padding-top: 3px; color: var(--dim); }
+.steps li > b { display: block; font-weight: 550; }
+.steps li > span { display: block; font-size: 14px; }
+.steps li.now > b { color: var(--ink); }
+.steps li.now::before { background: var(--lit); color: #05080a; box-shadow: 0 0 18px color-mix(in oklab, var(--lit), transparent 62%); }
+.steps li.done::before { content: "\2713"; color: var(--link); }
+.steps .install { margin-top: 12px; color: var(--ink); }
+.ais, .asks { display: grid; color: var(--ink); }
+.steps :is(.ais, .asks) { margin-top: 10px; }
+:is(.ais, .asks) > div { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 0; }
+:is(.ais, .asks) > div + div { border-top: 1px solid var(--line); }
+.ais .logo { flex: none; }
+.ais > div > div, .asks > div > span { flex: 1; min-width: 0; }
+:is(.ais, .asks) b { display: block; font-weight: 550; }
+.ais > div > div > span { display: block; color: var(--dim); font-size: 14px; overflow-wrap: anywhere; }
+.asks > div > span > span { display: -webkit-box; overflow: hidden; color: var(--dim); font-size: 14px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.ais .link { min-height: 40px; padding: 0 6px; color: var(--dim); }
+.setting + .ais.others { margin: 0; padding: 0; }
+.ais.others .link { margin: 0 0 -8px -6px; color: var(--link); }
+.ais.others > .quiet { padding: 10px 0 12px; border-top: 1px solid var(--line); }
+.ais.others > .quiet .link { margin: 0; }
+.another { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 10px; }
+.another .icon { margin-right: -8px; }
+.install { display: grid; gap: 12px; }
+.install > .btn { justify-self: start; }
+.connect > p { margin-block: 12px; color: var(--dim); font-size: 14.5px; }
+.connect .code-block, .install .code-block { padding: 10px 8px 10px 16px; }
+.code-block code.long { white-space: pre-wrap; }
+.code-block:has(.words) { align-items: start; }
+.code-block code.words { font: 450 14.5px/1.5 var(--sans); }
+.connect + .connect { margin-top: 14px; }
+.connect + .at-work { margin-top: 18px; }
+#agents > :last-child:not(.setting) { margin-bottom: 12px; }
+@media (max-width: 860px) {
+  .at-work > .btn, .install > .btn { justify-self: stretch; }
+}

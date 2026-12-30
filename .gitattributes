@@ -1,0 +1,3 @@
+# Lists such as brands.txt are read line by line, and the logos are built from
+# them, so every computer gets the same line endings.
+* text=auto eol=lf

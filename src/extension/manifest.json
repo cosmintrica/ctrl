@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "CTRL",
+  "version": "0",
+  "description": "Every account, API key and expiry date, encrypted and in one place.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwWB6/519RpQgv9frl90SZbhMNI4O6fQILu+tnrFu5/jD5CX1bbC5HdYXoHo0yHGOMVC3+FQqiVl2sDg2fIdUk9AUsQXa1nMyoMnqG4J0YrsI7jBfE7y7D7yId7hO3jw75xYkN61hBlJ2EU+MvWBuZu+dLx3KZZhtTDMLwRSsDjch8K9H+34A0JEDNs9oBSrUw0v810hpi2kreBIwCSOc7ONk6vdvnBSM/3d4AuxCQaE/RJbLJJJgeyuNNFzbIGTEG6+u6pbXL1NsFScbIoPC0QQtIctGp58QQiq5Q86GSpvzcHrzn8ymaqmtyf/1V4jmFeiPxyI+WY+Z/HzQWHfNFQIDAQAB",
+  "minimum_chrome_version": "127",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CTRL",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "options_page": "app.html",
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["hand.js"], "run_at": "document_start", "all_frames": true },
+    { "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle", "all_frames": true }
+  ],
+  "permissions": [
+    "alarms",
+    "clipboardRead",
+    "clipboardWrite",
+    "favicon",
+    "idle",
+    "notifications",
+    "offscreen",
+    "privacy",
+    "scripting",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "optional_permissions": ["management", "nativeMessaging"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+K" } },
+    "fill": { "suggested_key": { "default": "Alt+Shift+L" }, "description": "Fill the login on this page" },
+    "lock": { "description": "Lock CTRL" }
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://api.pwnedpasswords.com https://haveibeenpwned.com https://gitlab.com https://api.cloudflare.com https://api.openai.com https://api.anthropic.com https://huggingface.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  }
+}

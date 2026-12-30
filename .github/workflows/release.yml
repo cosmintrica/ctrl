@@ -1,0 +1,135 @@
+# Runs the tests, builds CTRL on Windows and on Linux as the README describes, and stops if the two
+# differ. A tag such as v2.9.0 also signs the ZIPs and puts them into a release. A commit alone
+# starts nothing. All actions are GitHub's own, and each stands at one commit, so nobody can put
+# something else in its place.
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    name: Types and unit tests
+    runs-on: windows-latest # the part for AIs belongs to Windows
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the pnpm that package.json names
+        shell: bash
+        run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test --testTimeout=30000 # these computers can be slow
+
+  build:
+    name: Build on ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the pnpm that package.json names
+        shell: bash
+        run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/build.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.os }}
+          path: dist/ctrl-*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  compare:
+    name: The same on both
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: built
+      - name: Compare the ZIPs
+        run: |
+          sha256sum built/*/*.zip
+          if diff -r built/windows-latest built/ubuntu-latest; then exit 0; fi
+          for zip in built/*/*.zip; do mkdir -p "open/${zip%.zip}" && unzip -q "$zip" -d "open/${zip%.zip}"; done
+          diff -rq open/built/windows-latest open/built/ubuntu-latest || true
+          echo "::error::Windows and Linux do not make the same files. The lines above say which ones."
+          exit 1
+
+  release:
+    name: Sign and release
+    if: github.event_name == 'push' # only a tag pushes, see above
+    needs: [test, compare]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # makes the release
+      id-token: write # says to the signature who made this
+      attestations: write # keeps the signature
+    steps:
+      # Only for the version and the changelog. Nothing of it runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ubuntu-latest
+          path: zips
+      - name: Write what is in this release
+        run: |
+          version="$(jq -r .version package.json)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag says $GITHUB_REF_NAME and package.json says $version."
+            exit 1
+          fi
+          # In a release every end of a line shows, so what belongs to one point goes into one line.
+          awk -v head="## $version," '/^## / { on = index($0, head) == 1; next } on' CHANGELOG.md | sed -z 's/\n  \([^ ]\)/ \1/g' > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no part that begins with \"## $version,\"."
+            exit 1
+          fi
+          here="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME"
+          {
+            cat notes.md
+            echo "## Files"
+            echo
+            echo "- \`ctrl-extension-$version.zip\` is CTRL for Edge and Chrome. The guide says how to [install it]($here/docs/guide.md#install) and how to [put in a new version]($here/docs/guide.md#a-new-version)."
+            echo "- \`ctrl-web-$version.zip\` is the version for the phone, for [a host of your own]($here/docs/guide.md#phone)."
+            echo
+            echo "Anybody can [build the same files and compare]($here/README.md#see-for-yourself-that-it-comes-from-this-code). Their SHA-256:"
+            echo
+            echo '```'
+            (cd zips && sha256sum *.zip)
+            echo '```'
+          } > release.md
+          cat release.md
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: zips/*.zip
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" zips/*.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "CTRL ${GITHUB_REF_NAME#v}" --notes-file release.md
