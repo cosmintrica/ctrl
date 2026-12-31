@@ -658,13 +658,16 @@ describe("sync", () => {
     await c.engine.join(code, MASTER);
     await d.engine.recover(a.recoveryCode, "bokari-lunefa-tosemi-12", atob(hub.file!.content));
     expect([await here(c, d), (await c.engine.item(id)).noAgents, (await d.engine.item(id)).noAgents]).toEqual([[1, 1], true, true]);
+    // That one has a new password now, and by itself it tells the others so.
+    await d.engine.syncNow();
+    const told = hub.writes;
     // The same entries under the old number are written once more.
     const key = fromBase64((await a.session.get<string>("key"))!);
     const now = C.parseContainer(atob(hub.file!.content));
     const old = await C.sealVault({ ...C.parseHeader(now), v: 1 }, key, await C.unsealVault(now, key));
     hub.file = { sha: "older", content: btoa(JSON.stringify(old)) };
     await a.engine.syncNow();
-    expect([shared(), hub.writes]).toEqual([2, writes + 1]);
+    expect([shared(), hub.writes]).toEqual([2, told + 1]);
     // So is a file from before the mark. Without any marked entry the old number is enough.
     hub.file = { sha: "oldest", content: before };
     await b.engine.syncNow();

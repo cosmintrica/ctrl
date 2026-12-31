@@ -163,17 +163,35 @@
   tab, up to ten times in a second while you are at its field, and once more when you choose. A page
   cannot call that off. The pages around the list say since when the frame has stood still. All of
   them say when somebody pressed there last, and the same rule counts. A frame that goes away says
-  that too, and one that is gone without a word counts as pressed. So does every frame that comes or
-  goes after you went to the field, while the mouse is in one, because another can have been there
-  between two questions. Nobody hears of a finger in a frame, so after one that counts wherever it
-  is. Where a page around the list cannot tell, because it has no address or holds the frame in a
-  closed box, or where any of them takes longer than a second, CTRL asks you in its own window. So it
-  does once the browser has said of a field out there what is wrong.
-- The arrow keys and Enter choose in the list only after somebody went to the field: with a
-  click on it, with Tab or with the shortcut of CTRL. Where a page put the cursor there, they
-  still belong to the page. So they do again once somebody has closed the list, or has pressed
-  something in a frame while the cursor stayed in the field. The page hears nothing of a key that
-  the list takes.
+  that too, and one that is gone without a word counts as pressed. So does every frame with a size
+  that comes or goes after you went to the field, while the mouse is in one, because another can have
+  been there between two questions. Nobody hears of a finger in a frame, so after one that counts
+  wherever it is. Where a page around the list cannot tell, because it has no address or holds the
+  frame in a closed box, or where any of them takes longer than a second, CTRL asks you in its own
+  window. So it does once the browser has said of a field out there what is wrong.
+- A page can also ask the browser whether a press is on its way. So a game can come in a frame just
+  in time for that press and go in it, and then no question falls between and no page hears of it.
+  But whenever something moves in a page, the browser says when somebody last pressed something
+  there or in a frame of the same site, also in one that is gone. So once you went to a field and
+  its list came, CTRL moves a spot behind that list ten times in a second. Nobody can see it, and the
+  page finds nothing there but the list. The pages of its site around the list get a spot of their
+  own. When you choose with the keys, so do the other ones around it and the frames where your mouse
+  was, or on a touch screen all of them. No page gets one where CTRL has nothing for you, and one
+  that takes it out each time is left alone after nine times. Where the browser tells of a press that
+  no page has heard of, those keys are not for the list. The same goes where the browser had said
+  nothing for a quarter of a second before a key, or says nothing when you choose, because a page can
+  keep it from that. And a busy page hears late of what you press, so what counts is when you pressed
+  it. After you have dragged something in a page, the browser says nothing more there until the page
+  loads again, and it takes it for a press when the window changes its size. Then the first choice
+  with the keys gives nothing, and with the next one CTRL asks in its own window.
+- The arrow keys and Enter choose in the list only after somebody went to the field: with a click
+  on it, with Tab or with the shortcut of CTRL. Where a page put the cursor there, they still
+  belong to the page. So they do again once somebody has closed the list, or has pressed something
+  in a frame while the cursor stayed in the field. No page hears what they press in another one,
+  or in a message of the browser. So for whoever comes back from there, the first choice with the
+  keys gives nothing, and with the next one CTRL asks in its own window, unless they go to the
+  field again. Whoever was in another program, or in CTRL itself, just goes on. The page hears
+  nothing of a key that the list takes.
 - Where the list of CTRL is about to come, nobody can write in the field from the press until the
   next picture, so that the browser and other extensions with a list of their own wait. Only a real
   press does that. A page can see it, and learns no more from it than from the list itself, which
@@ -655,21 +673,28 @@ settings of Windows, under System and Clipboard.
   a login is in a frame of another site, a window above it that never takes the focus, such
   as a small video, can go away right before you press. A page can also hide the real mouse
   and draw another one, or lay something over a field that lets your click through.
-- **What somebody presses in a frame that is gone at once.** CTRL asks the frames ten times in a
-  second what somebody pressed there. A single one that comes and goes between two questions can
-  take a press with it, and a page that keeps the browser busy can make that time longer, up to a
-  second. So whoever controls the page of a site can, with some luck, still get your login for that
-  site while you play there. Nor does CTRL ask other windows and tabs, or another page in the
-  same one. A page can open one when you go to its field, let you play there, come back, and get
-  your login when you then press the arrows and Enter in the page itself. Before a press on a
-  notice CTRL does not ask the frames at all.
+- **What somebody presses in a frame that is gone at once.** In a frame of the same site the
+  browser tells of that press. But when the next key comes within a quarter of a second, it can
+  hide the press. What somebody presses in a frame of another site only CTRL's own script in there
+  hears, which CTRL asks ten times in a second. A single one that comes and goes between two
+  questions can take a press with it, and a page that keeps the browser busy can make that time
+  longer, up to a second. So whoever controls the page of a site can, with some luck, still get
+  your login for that site while you play there. On a touch screen it takes no luck when you went
+  to the field with the mouse and then play with a finger in a frame of another site that goes. Of
+  another window CTRL knows only when you go there straight from the page. When you are in another
+  program or in CTRL first, and then in a game in another window or tab of that site, the arrows
+  and Enter that you press next in the page itself can get your login, too. CTRL cannot tell a
+  window of the system that a page opens and closes, such as the one for passkeys, from another
+  program either. Before a press on a notice CTRL does not ask the frames at all.
 - **What a site does in its own windows and frames.** When a page opens another page of the same
   site in one of those, it can listen there before CTRL does, and hide where the mouse goes. CTRL
   finds that out when the next press is in another place, or when the browser has counted a press or
   a key that CTRL did not hear of, and then it asks you in its own window. The press of a program that
   has pressed nothing else, right where your mouse was last, can still count as yours there.
-- **That a list came up.** A page can notice that, and measure how wide it is. So it can
-  learn that you have a login there, and about how long the name in it is.
+- **That a list came up.** A page can notice that, and measure how wide it is. So it can learn that
+  you have a login there, and about how long the name in it is. When the list is in a frame, a page
+  of the same site around it can notice it too, and when you choose with the keys, every page in
+  that tab can.
 - **A password that you let an AI use.** Until the page moves on it stands in the
   field, and whoever controls the page could read it there. Say yes only where
   you would trust that AI with the account.

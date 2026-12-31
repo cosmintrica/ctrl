@@ -3,6 +3,23 @@
 The newest version is on top. The number stands in Settings, About. Every version opens the vaults
 of the ones before it.
 
+## 2.9.1, December 31, 2026
+
+- After you come back from another window, tab or page, or from a message of the browser, the arrow
+  keys and Enter give a login only once you have gone to the field again. Else CTRL asks you in its
+  own window. Before, a page could open a small game there and close it again, and what you pressed
+  next could give it your login for its site. Whoever was in another program, or in CTRL, just goes
+  on.
+- The same goes for a game in the page itself. A page could bring one right when you pressed there,
+  and take it away in that very press, so that CTRL did not hear of it. Now the browser tells CTRL of
+  such a press. After you have dragged something in a page, or its window has got another size,
+  choose twice with the keys. The second time CTRL asks you in its own window. What it still cannot
+  see is in `docs/security.md`.
+- A list that was open when CTRL got locked no longer goes on showing the names of your accounts. It
+  offers to unlock CTRL, and the names come back after that.
+- With a finger, frames that have no size no longer make you tap the list twice. Pages with ads have
+  many of those.
+
 ## 2.9.0, December 30, 2026
 
 The first version that everybody can download, and whose code everybody can read.

@@ -44,7 +44,7 @@ browser that folder.
    code" there is for programmers.
 2. **Extract it** into a folder that can stay, because CTRL runs from there.
    - On Windows press the file with the right button of the mouse and choose "Extract All". A window
-     shows a place, such as `C:\Users\Ana\Downloads\ctrl-extension-2.9.0`. Write `C:\Users\Ana\CTRL`
+     shows a place, such as `C:\Users\Ana\Downloads\ctrl-extension-2.9.1`. Write `C:\Users\Ana\CTRL`
      there instead, with the name that yours has where Ana stands, and press "Extract".
    - On a Mac open the file with a double click. Safari has often done that already. Call the folder
      that appears `CTRL`, and move it into your own folder, the one with the house.
@@ -442,6 +442,7 @@ key. So change the passwords of your most important accounts as well.
 | No list comes under a field | Click into the field once more, or press `Alt+Shift+L`. Unlock CTRL. If you closed the list with its x, it stays away from that site for ten minutes. Reload a page that was open before you installed CTRL |
 | Two or three lists lie on top of each other | See [Beside other password managers](#beside-other-password-managers) |
 | You press a line of the list, it goes dark and nothing happens | It had just come up under your mouse. CTRL waits half a second, sometimes a whole one, so that no page can lead your click there. Press once more |
+| You choose a line with the arrow keys and Enter, and nothing happens | Do it once more, and CTRL asks you in its own window. Or press the line with the mouse. After you were in another window or tab, dragged something in the page or changed the size of its window, CTRL cannot tell whether those keys are for the list or for something else in the page. Where a page puts the cursor into the field by itself, they are for the page until you click into the field or go there with Tab |
 | CTRL opens a window of its own and asks before it fills in or saves something | It saw no hand on the mouse or the keys, as when a program drives the browser or when you work on this computer from far away. If that was you, say yes there. If not, say no |
 | A login was not saved | CTRL saves it once it has worked. Look in Settings, Browser whether "New logins and keys" says "Save automatically", and whether the site is under "Never for these sites" there. You can always put it in with "Add" |
 | The phone stays at "Connecting" | It has to be right next to the computer, with Bluetooth and internet on both |

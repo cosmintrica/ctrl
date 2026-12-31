@@ -1,6 +1,6 @@
 import type { Driver, Need } from "../core/agents";
 import type { SignIn } from "../core/vault";
-import type { Last } from "./robots";
+import type { Ask, Last } from "./robots";
 
 export interface Match {
   id: string;
@@ -63,9 +63,11 @@ export type PageMessage =
   // `way`: how to get to this frame from the top of the tab, by the number of each one.
   | { type: "match"; hidden: boolean; hand: boolean; step: Step; way?: number[]; since?: number }
   // What the other pages of the tab know, see `Around`. `since`: when somebody did something in this page last, and no
-  // frame could miss that. `after`: ms to wait first, because a page can call off every timer that is set in it.
-  | { type: "stood"; way: number[]; since: number; after?: number }
+  // frame could miss that. `after`: ms to wait first, because a page can call off every timer that is set in it. For
+  // the rest see `Ask`.
+  | ({ type: "stood" } & Omit<Ask, "site">)
   | { type: "left"; last?: Last; hit: number } // this page goes, and that was the last press in it
+  | { type: "away" } // somebody goes from here while a list waits for their keys: whether to another program, or to CTRL
   | { type: "fill"; id: string; step: Step; hand: boolean }
   | { type: "ask"; step: Step }
   | { type: "aside" } // somebody closed the list, because they want that of another program
@@ -85,7 +87,7 @@ export type PageMessage =
 
 // Whether the list of CTRL comes when somebody presses a field of the login in a page, which has to know that before,
 // so that others wait. `more`: once a hand was seen. Nothing: it does not come, not even for a new password.
-export type Comes = { any: boolean; more: boolean } | undefined;
+export type Comes = { any: boolean; more: boolean; locked: boolean } | undefined;
 export interface HelloReply {
   list?: Comes;
   pending?: Pending;

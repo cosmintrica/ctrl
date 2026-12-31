@@ -21,7 +21,7 @@ const group = process.env.GROUP;
 if (!group) {
   setPriority(constants.priority.PRIORITY_BELOW_NORMAL); // whoever works at this computer comes first
   // The longest first, and never more at a time than the computer can follow.
-  const jobs = ["app", "projects 1/2", "projects 2/2", ...Array.from({ length: 14 }, (_, i) => `guard ${i + 1}/14`), "agents 1/4", "agents 2/4", "agents 3/4", "agents 4/4", "uses 1/3", "uses 2/3", "uses 3/3", "bridge 1/2", "bridge 2/2", "commands 1/2", "commands 2/2", "keep 1/2", "keep 2/2", "others 1/4", "others 2/4", "others 3/4", "others 4/4", "managers 1/4", "managers 2/4", "managers 3/4", "managers 4/4", "spares", "vaultkey", "names", "signals", "pages", "update"]
+  const jobs = ["app", "projects 1/2", "projects 2/2", ...Array.from({ length: 20 }, (_, i) => `guard ${i + 1}/20`), "agents 1/4", "agents 2/4", "agents 3/4", "agents 4/4", "uses 1/3", "uses 2/3", "uses 3/3", "bridge 1/2", "bridge 2/2", "commands 1/2", "commands 2/2", "keep 1/2", "keep 2/2", "others 1/4", "others 2/4", "others 3/4", "others 4/4", "managers 1/4", "managers 2/4", "managers 3/4", "managers 4/4", "spares", "vaultkey", "names", "signals", "pages", "update"]
     .filter((job) => process.argv.length < 3 || process.argv.includes(job.split(" ")[0]));
   const codes = [];
   const started = Date.now();

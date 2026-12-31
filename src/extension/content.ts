@@ -194,9 +194,11 @@ function start(hand: Hand): () => Glance {
   // or could come back for the same field, they are asked up to ten times in a second, and less often when nobody
   // does anything. A frame that has gone since could not tell any more.
   let went = 0; // when somebody pressed something in this page last, besides the list, or went to the field
-  const listed = new WeakSet<Element>(); // fields that had a list. Whoever writes in any other one has no need of the questions
+  // Fields that had a list (yes), or can have one once a hand was seen. Whoever writes in any other one has no need of the
+  // questions. And a page is not to see that CTRL is there before the list comes, nor that it has something it does not show.
+  const listed = new WeakMap<Element, boolean>();
   const clock = () => Date.now() - performance.now(); // from the one of this page to that of the computer
-  const stood = (after?: number) => send<Around>({ type: "stood", way: way(), since: clock() + went, after });
+  const stood = (after?: number, sure?: boolean) => send<Around>({ type: "stood", way: way(), since: clock() + went, after, keys: Boolean(wanted && listed.get(wanted)), sure, finger: hand.finger });
   const here = (at: number) => at - clock();
   let [asking, hit] = [false, 0];
   async function follow() {
@@ -214,6 +216,21 @@ function start(hand: Hand): () => Glance {
     asking = false;
   }
 
+  // The page can open a game in another window or tab, which gives way to this one again whenever it likes, and nobody
+  // here hears what somebody presses there. Whoever was in another program, or in CTRL itself, goes on with the list.
+  let away: Promise<boolean | undefined> | undefined; // whether that is where they are
+  let [strayed, unsure] = [0, 0]; // when they came back from anywhere else, and how often nobody knows yet
+  hand.leave = () => {
+    if (wanted && listed.has(wanted)) away ??= send<boolean>({ type: "away" });
+  };
+  hand.returned = async (from) => {
+    const [at, fine] = [performance.now(), from ? undefined : away];
+    away = undefined;
+    unsure++;
+    if (!(await fine)) strayed = Math.max(strayed, at);
+    unsure--;
+  };
+
   // Somebody picked it in the list. The pages around a frame can have moved it there, to where somebody
   // presses all the time. Where one of them cannot tell, or not soon enough, CTRL asks in its own window.
   // The answer comes a moment after the press, and until then somebody can press something else, or a
@@ -225,7 +242,7 @@ function start(hand: Hand): () => Glance {
     const [byHand, press, to, mine, since] = [hand.did(event), hand.behind(event), way(), turn, event instanceof KeyboardEvent ? wantedAt : Infinity];
     if (choice === mine) return; // they press it twice, or hold the key
     choice = mine;
-    const around = await stood();
+    const around = await stood(0, since < Infinity);
     if (choice === mine) choice = -1;
     if (mine !== turn || String(way()) !== String(to)) return;
     if (around?.came === undefined) return fillItem(id, field, false);
@@ -237,7 +254,9 @@ function start(hand: Hand): () => Glance {
     };
     const again = doubt === id;
     doubt = "";
-    if (may(here(around.missed))) return fillItem(id, field, byHand);
+    const sensed = around.felt.some(([at, dark]) => here(at) > since && !hand.knows(here(at), dark));
+    const lost = since < Infinity && (unsure > 0 || around.dark || sensed || strayed > heard);
+    if (may(lost ? Infinity : here(around.missed))) return fillItem(id, field, byHand);
     if (may()) {
       if (again) return fillItem(id, field, false);
       doubt = id;
@@ -250,7 +269,12 @@ function start(hand: Hand): () => Glance {
   // Whether the list comes when somebody presses this field, which CTRL has to know before the browser does.
   let list: Comes;
   async function renew({ kind, later } = readForm()) {
-    if (!document.hidden && (kind !== "none" || later)) list = await send<Comes>({ type: "list" });
+    if (document.hidden || (kind === "none" && !later)) return;
+    const was = Boolean(list?.locked);
+    list = await send<Comes>({ type: "list" });
+    // Once CTRL is locked, nobody is to read the names in a list that is still open.
+    const { open, anchor } = panel;
+    if (open && anchor instanceof HTMLInputElement && was !== Boolean(list?.locked)) void offer(anchor);
   }
   function comes(field: HTMLInputElement): boolean {
     if (!list || document.hidden || Date.now() < quietUntil) return false; // a hidden page can wait a second for its timers
@@ -316,7 +340,9 @@ function start(hand: Hand): () => Glance {
     // For a program this stands in CTRL's own question.
     if (reply.to && reply.state === "open" && rows.some((row) => row.run)) rows.unshift({ title: "Careful, this form sends it elsewhere", detail: `To ${reply.to}` });
     panel.show(field, rows);
-    listed.add(field);
+    if (!rows.length && !more) return;
+    listed.set(field, listed.get(field) || rows.length > 0);
+    void stood(); // the first time at once
     void follow(); // not only with its first picture, which a page can call off
   }
 
@@ -413,8 +439,8 @@ function start(hand: Hand): () => Glance {
   // moved the cursor there. When a page does it, there is none. A label hands its click on to
   // its field, and can be as large as the page, so what counts is where the click was.
   let wanted: Element | null = null;
-  let wantedAt = 0;
-  const want = (el: Element | null) => ([wanted, wantedAt] = [el, (went = performance.now())]);
+  let [wantedAt, heard] = [0, 0]; // when they did that, and when this page heard of it
+  const want = (el: Element | null) => ([wanted, wantedAt, heard] = [el, (went = hand.began()), performance.now()]);
   const inside = ({ clientX: x, clientY: y }: MouseEvent, { left, top, right, bottom }: DOMRect) => x >= left && x <= right && y >= top && y <= bottom;
   const byDevice = (event: FocusEvent) => event.isTrusted && Boolean((event as { sourceCapabilities?: unknown }).sourceCapabilities);
 
@@ -533,7 +559,7 @@ function start(hand: Hand): () => Glance {
   // When the cursor goes from one place in a shadow root to another one in there, the page around does
   // not hear of it.
   function hearIn(el: Element) {
-    for (let root = rootOf(el); root instanceof ShadowRoot; root = rootOf(root.host)) listen(root, [["invalid", hand.wrong], ...listeners.filter(([name]) => name.startsWith("focus"))]);
+    for (let root = rootOf(el); root instanceof ShadowRoot; root = rootOf(root.host)) listen(root, [["invalid", hand.wrong], ...hand.changes, ...listeners.filter(([name]) => name.startsWith("focus"))]);
   }
   // Some pages write themselves anew once they have looked at the browser, and take everything away
   // that was there: what CTRL draws, and whoever listens. From here on that is another page.

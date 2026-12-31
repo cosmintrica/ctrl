@@ -4,6 +4,7 @@
 // wants to hide can fake a hand. Nothing is opened because of this: it only
 // decides when CTRL asks before it acts.
 import type { Driver } from "../core/agents";
+import { Felt, type Input } from "./felt";
 import { shadowOf } from "./forms";
 import type { PageMessage } from "./protocol";
 import { GLANCE, holds, leads, way } from "./watch";
@@ -77,8 +78,14 @@ export interface Told {
   came?: number; // from a page around the list: since when the frame that leads there stands still. Nothing: it cannot tell
   lost?: number; // from such a page: when the mouse came back there from a frame
 }
-// And what they all say together.
-export type Around = Omit<Required<Told>, "out" | "came"> & Pick<Told, "came">;
+// And what they all say together. `felt`: what somebody pressed of which the page there has not heard, as the browser
+// says. `dark`: where that counts, it says nothing.
+export type Around = Omit<Required<Told>, "out" | "came"> & Pick<Told, "came"> & { felt: Input[]; dark: boolean };
+// What the browser says in one of them. `says`: whether it did now. `mouse`: when the mouse was there last, 0 is never.
+export type Felled = { at: Input[]; says: boolean; mouse: number };
+// `way`, `since`: see the message. `site`: that of the page with the list. `keys`: whether the next keys are for that.
+// `sure`: somebody chooses with them now. `finger`: they pressed there with a finger last.
+export type Ask = { way: number[]; since: number; site?: string; after?: number; keys?: boolean; sure?: boolean; finger?: boolean };
 const near = ({ x = Infinity, y = 0 }: Partial<Last>, { screenX, screenY, pointerType }: PointerEvent) =>
   Math.hypot(screenX - x, screenY - y) <= (pointerType === "mouse" ? NEAR : FINGER);
 // Whoever presses at once, or at the same place, goes on. Where nobody knows the place, a whole second
@@ -104,6 +111,9 @@ export interface Drawn {
   used: () => boolean; // whether somebody is at it now
   under: (event: MouseEvent) => boolean; // whether that is what somebody presses
   hear: (event: Event) => void;
+  gone: boolean; // whether nothing of this page is in sight
+  readonly list: boolean; // or else a notice
+  readonly root: ShadowRoot;
 }
 
 // How long a key came after the last one, and after the page was done with that.
@@ -134,7 +144,7 @@ export class Hand {
   private out = 0; // until when it was in one
   private overs = counted("pointerover"); // how often it came over something, as far as this heard
   private crossed: Event | undefined; // the last word of that
-  private finger = false; // the last one that this heard of was no mouse
+  finger = false; // the last one that this heard of was no mouse
   private missed = 0; // until when it was in one that has gone since
   private hit = presses() && performance.now(); // when somebody pressed last, for sure
   private readonly late = !location.protocol.startsWith("http"); // the browser starts nothing in such a page, only the worker does, for a list
@@ -146,6 +156,15 @@ export class Hand {
   private readonly down = new Map<string, { since: number; writes: boolean }>(); // keys that are pressed
   private typed = 0; // when the last key came that writes
   private free = 0; // since when the page is done with the last key, or Infinity while it is not
+  private readonly inputs: Input[] = []; // when this heard of a press, of its end or of a key (yes)
+  // How often the mouse had left something when the press began that goes on, and how often since. NaN: nobody knows of one. A
+  // page that listens before this can keep that to itself, but the browser counts it all the same.
+  private own = NaN;
+  private left: Event | undefined; // the last word of that
+  private now = 0; // when somebody did what this page handles now
+  private changed: [EventTarget | null, number] = [null, 0]; // the field that had something else in it last, and when
+  private mouse = this.late && document.querySelector(":hover") ? performance.now() : 0; // when it moved here last. A frame of another site tells nobody around
+  private felt: Felt | undefined;
   private readonly waits = new WeakMap<EventTarget, Wait[]>(); // per field
   private held = false; // the last key that was let go
   private ups = counted("keyup"); // how many had been let go by then
@@ -162,6 +181,8 @@ export class Hand {
   private there = false; // whether this hears it
   seen = false; // at some time, in this page
   field: Element | null = null; // to which the list belongs
+  leave: (() => void) | undefined; // somebody goes to another window, or to another page in this one
+  returned: ((from?: "a page") => void) | undefined; // and comes back
   // The browser says in a bubble what is wrong with a field. A page can choose the words and the place. It lies
   // above everything, also above what CTRL draws, while a press goes through it. Nobody hears when it goes. And a
   // page can bring it back later without a word, also for a field that is right or gone whenever CTRL looks. So
@@ -186,6 +207,45 @@ export class Hand {
     const on = (at: number) => at && clock + at;
     return { ...around, hit: on(this.hit), missed: on(this.missed), out: on(this.out), last: around || this.heard ? { at: on(at), x, y } : undefined };
   };
+  // When somebody did what goes on. A page that is busy hears of it late, and what they pressed meanwhile came after that.
+  began = () => this.now || performance.now();
+  // What somebody pressed of which this page has not heard. In the page of the list, and in those of its site around that, the
+  // next key hides it, so they look all the time. The others are asked for a choice with the keys, where the mouse was. But
+  // no page hears of a finger in its frames, so where there can be one, all are asked. Nothing: this one is not.
+  feels = async ({ way: to, site, since, after, keys, sure }: Ask): Promise<Felled | undefined> => {
+    const [clock, own, around] = [Date.now() - performance.now(), String(way()) === String(to), holds(to) !== undefined];
+    const kin = own || (around && `.${location.hostname}`.endsWith(`.${site}`));
+    if (this.overs < counted("pointerover")) this.mouse = performance.now(); // the page kept that to itself
+    const asked = sure && (own || around || this.mouse || navigator.maxTouchPoints);
+    if (!asked && !(kin && keys)) return;
+    const felt = (this.felt ??= new Felt(this.knows, () => this.drawn.some((one) => one.gone)));
+    // As often as the list asks, which is less while nobody does anything. They can have pressed something before the first time.
+    felt.keep(since - clock, after, own ? this.drawn.find((one) => one.list) : undefined);
+    if (!asked) return;
+    const says = await felt.asks();
+    if (!kin) felt.rest();
+    return { at: felt.at.map(([at, dark]) => [clock + at, dark]), says, mouse: this.mouse && clock + this.mouse };
+  };
+  // What does not come out of a shadow root, so this is heard in those around the field as well.
+  // The browser takes it for a key when somebody leaves a field in which they wrote. A page can change one whenever it wants.
+  // But none can lose the cursor while that is in the one with the list. In a page that is busy, what somebody pressed
+  // meanwhile is older than this.
+  readonly changes: [string, (event: never) => void][] = [
+    ["change", (event: Event) => event.isTrusted && (this.changed = [event.target, event.timeStamp])],
+    ["blur", (event: Event) => event.isTrusted && event.target === this.changed[0] && this.note(this.changed[1], true)],
+    // From one thing in there to the next one. Of the other ones it hears twice.
+    ["pointerout", (event: PointerEvent) => {
+      if (!event.isTrusted || event.pointerType !== "mouse" || event === this.left) return;
+      this.left = event;
+      this.own = event.buttons ? this.own + 1 : NaN;
+      if (!event.relatedTarget) this.gone = true;
+    }],
+  ];
+  // Two pages of one process can be some ms apart. No button is let go without having been down, so there a silence says nothing.
+  knows = (at: number, dark: boolean) => this.inputs.some(([one, key]) => Math.abs(one - at) < 4 && !(dark && key));
+  private note(at: number, key = false) {
+    if (this.inputs.push([at, key]) > 99) this.inputs.shift();
+  }
   // Whether the mouse was in a frame until now, and whether that is still there. A page can take it away in the very
   // press, and bring one after the other. Of a finger in there nobody hears at all. Nor of the mouse, when it comes
   // from something in the same shadow root, or when the page listens first and keeps that to itself. But the browser
@@ -201,8 +261,9 @@ export class Hand {
     this.overs++;
     this.goes(event as PointerEvent, undefined);
   };
-  private goes({ timeStamp: at, pointerType }: PointerEvent, frame: Element | undefined) {
+  private goes({ timeStamp: at, pointerType, buttons }: PointerEvent, frame: Element | undefined) {
     this.look(at);
+    if (!buttons) this.own = NaN; // that press has ended in a frame
     this.finger = pointerType === "touch";
     this.overs = Math.max(this.overs, counted("pointerover"));
     this.within = frame?.isConnected ? frame : undefined;
@@ -229,6 +290,7 @@ export class Hand {
     for (const [name, run] of this.listeners) window.addEventListener(name, run as EventListener, { capture: true, passive: name.startsWith("touch") });
   }
   stop() {
+    this.felt?.stop();
     this.page.disconnect();
     for (const [name, run] of this.listeners) window.removeEventListener(name, run as EventListener, true);
   }
@@ -297,6 +359,7 @@ export class Hand {
         const step = far < STEP && quiet < PAUSE;
         // A finger or a pen comes from nowhere. A mouse was in a frame, where this page does not hear of it.
         if (event.pointerType === "mouse") {
+          this.mouse = at;
           if (quiet >= WORD && far > (quiet < PAUSE ? STEP : NEAR)) this.lost = at;
           this.come(place, step);
         }
@@ -310,6 +373,8 @@ export class Hand {
     }],
     ["pointerdown", (event: PointerEvent) => {
       if (!event.isTrusted) return;
+      this.own = counted("pointerout");
+      this.note(event.timeStamp);
       this.heard++;
       this.known++;
       if (this.unheard()) this.steps = 0;
@@ -339,8 +404,16 @@ export class Hand {
       this.first?.(event);
       if (own) this.show();
     }],
-    ["pointerout", (event: PointerEvent) => {
-      if (event.isTrusted && !event.relatedTarget && event.pointerType === "mouse") this.gone = true;
+    // One that began in a frame that has gone since can end here.
+    ["pointerup", (event: PointerEvent) => {
+      if (!event.isTrusted || event.pointerType === "touch") return;
+      if (this.own === counted("pointerout")) this.note(event.timeStamp);
+      this.own = NaN;
+    }],
+    ["touchend", (event: TouchEvent) => {
+      if (!event.isTrusted) return;
+      if (this.own >= 0) this.note(event.timeStamp);
+      if (!event.touches.length) this.own = NaN;
     }],
     // All that this page hears of a mouse in one of its frames is that it came over that. And if
     // it was in there from the start, that somebody has just pressed something.
@@ -351,6 +424,7 @@ export class Hand {
       this.crossed = event;
       this.goes(event, frameAt(event));
       if (pointerType !== "mouse") return;
+      this.mouse = at;
       if (this.last === AWAY ? navigator.userActivation.isActive : this.last.at < this.over && at - this.last.at >= PAUSE) [this.lost, this.start] = [at, { x, y, at }];
       this.over = at;
     }],
@@ -360,17 +434,25 @@ export class Hand {
       const { last, hit } = this.tells([]);
       if (chrome.runtime?.id && (asked || (window !== top && Date.now() - hit < 2_000))) void chrome.runtime.sendMessage({ type: "left", last, hit } satisfies PageMessage).catch(() => undefined);
     }],
+    // Out of the memory of the browser, with everything as it was. So there was another page here meanwhile.
+    ["pageshow", ({ persisted }: PageTransitionEvent) => persisted && this.returned?.("a page")],
+    ["blur", (event: Event) => event.target === window && this.leave?.()],
+    ...this.changes,
     // A game can hold the mouse, out of sight, and let it go where a press is on its way.
     ["pointerlockchange", this.anew],
     ["visibilitychange", this.anew],
     // Back from another window, unless with a press in this one.
     ["focus", (event: Event) => {
       if (event.target !== window) return;
+      this.returned?.();
       if (event.timeStamp > this.due) this.anew(event);
       this.due = 0;
     }],
     ["keydown", (event: KeyboardEvent) => {
       if (!event.isTrusted || event.key === undefined) return; // without a key: the browser fills in a field
+      this.own = NaN; // one that began before can have ended in a frame
+      this.note(event.timeStamp, true);
+      this.does(event);
       const taken = this.first?.(event) || (event.repeat && this.taken.has(event.code));
       this.taken[taken ? "add" : "delete"](event.code);
       if (taken) {
@@ -416,6 +498,7 @@ export class Hand {
     // its own way.
     ...["pointerdown", "mousedown", "touchstart", "pointerup", "mouseup", "touchend", "click"].map((name): [string, (event: PointerEvent) => void] => [name, (event) => {
       if (!event.isTrusted || event.pointerType === "") return;
+      this.does(event);
       if (name.startsWith("pointer") && !event.isPrimary) return; // a second finger, while a page waits for the first one to go
       if (name === "pointerdown" || (name === "click" && this.kept())) this.on = this.drawn.find((one) => one.under(event));
       if (!this.on) return void (this.calm &&= name !== "pointerdown");
@@ -423,6 +506,10 @@ export class Hand {
       this.on.hear(event);
     }]),
   ];
+  private does({ timeStamp }: Event) {
+    this.now = timeStamp;
+    setTimeout(() => (this.now = 0));
+  }
   // A page can take as long as it likes for a key, so that is no wait of whoever pressed it.
   private rested(then = (_: number) => {}) {
     this.free = Infinity;

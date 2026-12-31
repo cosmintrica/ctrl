@@ -65,7 +65,7 @@ for (const [name, format] of [["background", "es"], ["hand", "iife"], ["content"
   });
 // They run in every page, and the first one before the page itself. So nothing large may
 // slip into them, such as the list of all domains or of the logos.
-for (const [name, most] of [["hand", 11_500], ["content", 78_000]])
+for (const [name, most] of [["hand", 14_500], ["content", 82_000]])
   if (statSync(join(extension, `${name}.js`)).size > most) throw new Error(`The page script ${name}.js is too large. See what it imports.`);
 const manifest = JSON.parse(readFileSync(join(source, "manifest.json"), "utf8"));
 manifest.version = version;

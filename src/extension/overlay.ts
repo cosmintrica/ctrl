@@ -31,6 +31,7 @@ const CSS = `
 .text b,.text span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .text b{font-weight:600}.text span{color:${DIM};font-size:12.5px}
 select{position:absolute;inset:50%;width:${ALL}px;height:${ALL}px;margin:-${ALL / 2}px;visibility:hidden}
+i{position:fixed;inset:0;visibility:hidden}
 .toast{width:360px;max-width:calc(100vw - 24px);padding:14px;animation:in .28s cubic-bezier(.2,.8,.3,1)}
 @keyframes in{from{opacity:0;transform:translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
@@ -129,6 +130,14 @@ class Layer implements Drawn {
   // is set from here, so the position is a rule of its own.
   private readonly spot = new CSSStyleSheet();
   private readonly mute = document.createElement("select"); // nobody sees it
+  private readonly all = document.createElement("i"); // nor this, which covers the whole page
+  // Whether that is a frame of which nothing is in sight. The browser paints nothing of it then. It only says so when that
+  // changes, so this asks anew each time that a list comes in, and knows nothing without one.
+  gone = false;
+  private readonly sight = new IntersectionObserver((said) => {
+    const { isIntersecting, boundingClientRect } = said.at(-1)!;
+    this.gone = !isIntersecting && boundingClientRect.width > 0;
+  });
   private at: [across: string, top: number] = ["left:0", 0];
   private zoom = 1; // makes up for that of the page
   private rule = "";
@@ -158,7 +167,7 @@ class Layer implements Drawn {
   private took = 0; // when something last took the place of that
   private away = false; // since then nobody was at this. In a frame they can be somewhere around it
 
-  constructor(private readonly hand: Hand, private readonly list = false) {
+  constructor(private readonly hand: Hand, readonly list = false) {
     this.sheet.replaceSync(CSS);
     hand.drawn.push(this);
   }
@@ -170,7 +179,7 @@ class Layer implements Drawn {
   used = () => this.open && (this.list || this.near);
 
   show(content: HTMLElement, where: () => Element | null, each = () => this.place()) {
-    this.root.replaceChildren(content, this.mute);
+    this.root.replaceChildren(content, this.mute, this.all);
     [this.blind, this.away, this.raised] = [true, false, 0];
     flip(this.host, false); // a dialog that opens once more comes in front of what was there
     this.where = where;
@@ -254,6 +263,8 @@ class Layer implements Drawn {
     this.place();
     this.taken.disconnect();
     this.taken.observe(into, { childList: true });
+    this.unsee();
+    if (this.list) this.sight.observe(this.all);
     // In a dialog a page can lead somebody in here with Tab, and show them a cursor of its own elsewhere. What
     // they type would press this then. A list never takes the cursor.
     for (const el of this.root.querySelectorAll<HTMLElement>("button")) el.tabIndex = into === page && !this.list ? 0 : -1;
@@ -280,7 +291,12 @@ class Layer implements Drawn {
   hide() {
     this.watch?.stop();
     this.taken.disconnect();
+    this.unsee();
     this.host.remove();
+  }
+  private unsee() {
+    this.sight.disconnect();
+    this.gone = false;
   }
 
   // Whether this counts. If not, what somebody pressed goes dark until it would.

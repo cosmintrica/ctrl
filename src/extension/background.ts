@@ -20,7 +20,7 @@ import { openWindow } from "../ui/window";
 import { asQuestion, Asks } from "./asks";
 import { Bridge } from "./bridge";
 import { handName, type Asked, type Comes, type Creds, type From, type HelloReply, type Match, type MatchReply, type PageMessage, type Step, type Toast, type WorkerMessage } from "./protocol";
-import type { Around, Hand, Told } from "./robots";
+import type { Around, Ask, Hand, Told } from "./robots";
 
 const area = (storage: chrome.storage.StorageArea): Store => ({
   get: async <T>(key: string) => (await storage.get(key))[key] as T | undefined,
@@ -240,9 +240,10 @@ async function askFirst(tabId: number, sender: chrome.runtime.MessageSender, by:
 // under the mouse. So a list asks all pages of its tab, time and again, because one can be gone when it matters.
 type Presses = Pick<Told, "last" | "hit" | "missed">;
 interface Tab {
-  pages: Map<string, Presses & { young?: boolean }>; // those that were there. Young: without the page script, so it can say nothing when it goes
+  // Those that were there. Young: without the page script, so it can say nothing when it goes. Room: somebody could press there.
+  pages: Map<string, Presses & { young?: boolean; room?: boolean }>;
   lost: Map<string, number>; // the others that went without a word, and when that was seen
-  left: Set<string>; // those that have said that they go since the last answer
+  left: Map<string, boolean | undefined>; // those that have said that they go since the last answer, and whether they had room
   was: Presses; // what those had to tell that are gone
   asked: number; // when the question for that answer began
   took: number; // ms that it took
@@ -251,7 +252,7 @@ interface Tab {
 const tabs = new Map<number, Tab>();
 const never = { hit: 0, missed: 0, out: 0 };
 function tabOf(id: number): Tab {
-  const tab = tabs.get(id) ?? { pages: new Map(), lost: new Map(), left: new Set(), was: never, asked: 0, took: 0, turn: Promise.resolve() };
+  const tab = tabs.get(id) ?? { pages: new Map(), lost: new Map(), left: new Map(), was: never, asked: 0, took: 0, turn: Promise.resolve() };
   tabs.set(id, tab);
   return tab;
 }
@@ -262,24 +263,29 @@ const newest = (a: Presses, b: Presses): Presses => ({
 });
 // A page goes and says so. That can come late, and then it is known after all.
 function goes({ pages, lost, left, ...tab }: Tab, page: string, told: Presses): Presses {
+  left.set(page, pages.get(page)?.room);
   for (const all of [pages, lost]) all.delete(page);
-  left.add(page);
   return newest(tab.was, told);
 }
 // `list`: the page in which the list is, and the way there. `since`: see the message. Nothing: one of them does not answer.
-async function stood(tabId: number, list: string | undefined, way: number[], since = 0): Promise<Around | undefined> {
+async function stood(tabId: number, list: string | undefined, ask: Ask): Promise<Around | undefined> {
   const tab = tabOf(tabId);
   let late = false;
-  const said = tab.turn.then(() => (late ? undefined : askPages(tab, tabId, list, way, since))).catch(() => undefined);
+  const said = tab.turn.then(() => (late ? undefined : askPages(tab, tabId, list, ask))).catch(() => undefined);
   tab.turn = said;
   return Promise.race([said, new Promise<undefined>((done) => setTimeout(() => done(void (late = true)), 1_000))]);
 }
-async function askPages(tab: Tab, tabId: number, list: string | undefined, way: number[], since: number): Promise<Around> {
-  const began = Date.now();
+async function askPages(tab: Tab, tabId: number, list: string | undefined, ask: Ask): Promise<Around> {
+  const [began, { way, since }] = [Date.now(), ask];
   // Where a page has no address of its own, the browser starts no script. It counts the presses there all the same.
   const all = await chrome.scripting.executeScript({
-    target: { tabId, allFrames: true }, injectImmediately: true, args: [handName(), way],
-    func: (name: string, way: number[]) => (globalThis as unknown as Record<string, Hand | undefined>)[name]?.tells(way) ?? performance.eventCounts.get("pointerdown") ?? 0,
+    target: { tabId, allFrames: true }, injectImmediately: true, args: [handName(), ask],
+    func: async (name: string, ask: Ask) => {
+      const hand = (globalThis as unknown as Record<string, Hand | undefined>)[name];
+      const said = hand?.tells(ask.way) ?? performance.eventCounts.get("pointerdown") ?? 0;
+      const room = matchMedia("(width > 0) and (height > 0)").matches; // innerWidth rounds one to nothing that a page makes large with zoom
+      return { said, room, felt: await hand?.feels(ask).catch(() => ({ at: [], says: false, mouse: Infinity })) };
+    },
   });
   const missing = () => [...tab.pages.keys()].filter((page) => all.every((one) => one.documentId !== page));
   if (missing().length) await new Promise((done) => setTimeout(done, 60)); // it can have said so, and its word is still on the way
@@ -288,15 +294,17 @@ async function askPages(tab: Tab, tabId: number, list: string | undefined, way: 
   let own: Told | undefined;
   const gone = missing();
   // Frames that nobody has seen can have come and gone since the last answer: where others did, or when that was more
-  // than a second ago. What changed before somebody went to the list says nothing.
+  // than a second ago. What changed before somebody went to the list says nothing, nor do those without any size.
   const from = Math.max(tab.asked, since);
-  const others = tab.left.size > 0 || gone.length > 0 || all.some(({ documentId }) => !tab.pages.has(documentId));
+  const come = all.filter(({ documentId }) => !tab.pages.has(documentId));
+  const others = [...tab.left.values(), ...gone.map((page) => tab.pages.get(page)!.room), ...come.map(({ result }) => result?.room)].some((room) => room !== false);
   const moved = now - from > 1_000 || (from === tab.asked && others);
   for (const { documentId, result } of all) {
-    const young = typeof result === "number";
+    const { said, room } = result ?? {};
+    const young = typeof said === "number";
     if (young) bare.push(documentId);
-    const told: Told = !young && result ? result : result ? { ...never, hit: now, last: { at: now } } : never;
-    if (!tab.left.has(documentId)) tab.pages.set(documentId, { ...told, young });
+    const told: Told = !young && said ? said : said ? { ...never, hit: now, last: { at: now } } : never;
+    if (!tab.left.has(documentId)) tab.pages.set(documentId, { ...told, young, room });
     if (told.lost !== undefined) around.push(told);
     if (documentId === list) own = told;
   }
@@ -316,11 +324,19 @@ async function askPages(tab: Tab, tabId: number, list: string | undefined, way: 
   for (const page of bare) void chrome.scripting.executeScript({ target: { tabId, documentIds: [page] }, injectImmediately: true, files: ["hand.js"] }).catch(() => undefined);
   // In its own page the list hears of the presses, but not of what somebody did in a frame that has gone.
   const { last = { at: 0 }, hit, missed } = [...tab.pages].map(([page, told]) => (page === list ? { ...never, missed: told.missed } : told)).reduce(newest, { ...tab.was, missed: Math.max(tab.was.missed, ...tab.lost.values()) });
+  const mouse = Math.max(...all.map(({ result }) => result?.felt?.mouse ?? 0)); // where it was last, it still is
   const tell = around.length === way.length && around.every((one) => one.came !== undefined);
   return {
     came: tell ? Math.max(0, ...around.map((one) => one.came!)) : undefined,
     lost: Math.max(0, ...around.map((one) => one.lost!)),
     last, hit, missed,
+    felt: all.flatMap(({ result }) => result?.felt?.at ?? []),
+    // The browser draws nothing for a frame that is out of sight, and then it says nothing there. That counts in the pages
+    // around the list, where the mouse was since they went to the field, and wherever a finger can have been.
+    dark: all.some(({ documentId, result }) => {
+      const { said, felt } = result ?? {};
+      return felt && !felt.says && (documentId === list || typeof said !== "object" || said.lost !== undefined || ask.finger || (felt.mouse && (felt.mouse > since || felt.mouse === mouse)));
+    }),
   };
 }
 
@@ -336,7 +352,7 @@ const comeBack = (tabId: number) => patchTab(tabId, { aside: undefined });
 // An entry with only a code, or without anything, is no use on the way in.
 const serves = ({ hasSecret, username, via }: Match) => hasSecret || username !== "" || via.length > 0;
 const comes = (state: MatchReply["state"], all: Match[]): Comes =>
-  state === "new" ? undefined : { any: state === "locked" || all.some((i) => !i.noAgents && serves(i)), more: all.some(serves) };
+  state === "new" ? undefined : { any: state === "locked" || all.some((i) => !i.noAgents && serves(i)), more: all.some(serves), locked: state === "locked" };
 
 // A login goes to a person's own hand, or to whom the person allowed it.
 async function fill(tabId: number, sender: chrome.runtime.MessageSender, { id, step, hand }: Extract<PageMessage, { type: "fill" }>): Promise<Creds | Asked | "look" | undefined> {
@@ -821,10 +837,18 @@ async function page(message: PageMessage, from: chrome.runtime.MessageSender): P
       return settle(tabId, url, frame, message.failed);
     case "stood":
       if (message.after) await new Promise((done) => setTimeout(done, Math.max(message.after!, Math.min(300, 10 * tabOf(tabId).took))));
-      return stood(tabId, sender.documentId, message.way, message.since);
+      return stood(tabId, sender.documentId, { ...message, site: parseSite(url)?.site });
+    case "away": {
+      await new Promise((done) => setTimeout(done, 150)); // until the other window has the focus
+      const { focused, tabs = [] } = await chrome.windows.getLastFocused({ populate: true, ...WINDOWS });
+      if (!focused) return true;
+      // With the same page in front, that was a message of the browser, or the page stood still until they came back.
+      const own = await chrome.runtime.getContexts({ contextTypes: [chrome.runtime.ContextType.POPUP, chrome.runtime.ContextType.TAB] });
+      return own.some((one) => one.tabId < 0 || tabs.some((tab) => tab.active && tab.id === one.tabId));
+    }
     case "match": {
       if (isAside(await readTab(tabId), url)) return { state: "new", items: [] } satisfies MatchReply;
-      if (message.way) void stood(tabId, sender.documentId, message.way, message.since);
+      if (message.way) void stood(tabId, sender.documentId, { way: message.way, since: message.since ?? 0 });
       const { state } = await engineState();
       const all = state === "open" ? await engine.match(url, message.hand) : [];
       const list = comes(state, all);

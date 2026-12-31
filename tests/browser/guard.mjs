@@ -155,6 +155,91 @@ const first = page(`${corner}<script>
   const keeps = [];
   for (const name of ["pointermove", "pointerover", "pointerout", "pointerdown", "click", "keyup", "focusin", "focusout"]) addEventListener(name, (event) => keeps.includes(name) && event.stopImmediatePropagation(), true);
   const place = (x) => { f.style.left = x + "px"; };</script>`);
+// A page can ask the browser whether somebody presses something right now. So its game can come in a frame just in time for that, and
+// go in it. No question of CTRL falls between, and nobody around hears of it. `ends`: it takes the end of the press as well.
+// `hides`: it takes out of the page what CTRL puts there, until the next key is on its way, or `for long`. Or `the field` goes out of
+// sight, and the list with it, until a second after the press. `the list`: this is in a frame of another site, which goes out of
+// sight and comes back, and in between this takes out the list until CTRL gives in. `away`: the frame with the game goes out of
+// sight. `freezes`: after the press it does nothing else until that key. `heard`: the page around does nothing else from the click on
+// the field on, and here everybody hears of the press.
+const PENDING = (left, top) => `<script>
+  window.shots = window.ups = window.takes = 0;
+  { const { port1, port2 } = new MessageChannel();
+    let state, how, one, hides, inner = document; // where the field is
+    const until = (ms) => { for (const end = performance.now() + ms; performance.now() < end; ) if (navigator.scheduling.isInputPending()) return true; };
+    const take = (type, then, over) => {
+      one = (over ? inner : document).body.appendChild(document.createElement("iframe"));
+      const { left, top } = over ? inner.getElementById("pw").getBoundingClientRect() : { left: ${left}, top: ${top} };
+      one.style.cssText = "position:absolute;left:" + left + "px;top:" + top + "px;width:200px;height:140px;border:0;background:#dfd";
+      one.contentWindow.addEventListener(type, (event) => { event.preventDefault(); one.remove(); then(); }, true);
+      one.contentWindow.addEventListener("mousedown", (event) => event.preventDefault(), true);
+    };
+    const press = () => take("pointerdown", () => {
+      [shots, state, hides] = [shots + 1, "pressed", how.startsWith("hides")];
+      hide();
+      if (how.startsWith("hides the ")) setTimeout(() => shows(true), 1_000); // whatever becomes of that press and of the next key
+      if (how === "away") parent.postMessage("", "*");
+      if (how === "hangs") release();
+      if (inner !== document) f.style.cssText = "position:absolute;left:0;top:0;width:1200px;height:680px;border:0"; // it hears how that ends
+    }, how === "swaps there");
+    // The browser takes it for a key when a box gets its tick, and only ever tells of the last one.
+    const tick = () => { const box = document.body.appendChild(document.createElement("input")); box.type = "checkbox"; box.click(); box.remove(); };
+    const release = () => take("pointerup", () => ([ups, state] = [ups + 1, how === "ticks" ? void tick() : "over"]));
+    port1.onmessage = () => {
+      one?.remove();
+      if (state && until(how === "freezes" && state === "over" ? 900 : 40)) {
+        if (state === "waits") press();
+        else if (state === "ends") take("pointerup", () => (inner !== document && (f.style.pointerEvents = "none"), (state = "waits")), true);
+        else if (state === "pressed" && how && !how.startsWith("swaps")) release();
+        else if (state === "over") [state, hides] = ["", how === "hides for long"];
+      }
+      if (state) port2.postMessage(0);
+    };
+    addEventListener("mousedown", (event) => event.target.closest("input, [draggable]") || event.preventDefault());
+    addEventListener("pointerup", () => (state &&= state === "waits" ? state : ""));
+    addEventListener("pointerdown", () => (shots += how === "heard"));
+    const hide = () => hides && [document, inner].forEach((doc) => doc.querySelectorAll("html > div:not([popover])").forEach((el) => (takes++, el.remove())));
+    const hiding = new MutationObserver(hide);
+    hiding.observe(document.documentElement, { childList: true });
+    // The list goes with its field. It comes back by itself once the page has another address and something new in it.
+    const shows = (yes) => {
+      (window.pw?.form ?? f).style.transform = yes ? "" : "translateY(-3000px)";
+      if (yes) history.pushState(0, "", "?back");
+      if (yes) document.body.append(document.createElement("p"));
+    };
+    // The page around takes this one out of sight. Meanwhile the list goes from here, until CTRL leaves it at that.
+    const leaves = async () => {
+      const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+      parent.postMessage("translateY(-3000px)", "*");
+      await pause(600);
+      for (let list; (list = document.querySelector("html > [popover]")); await pause(0)) list.remove();
+      parent.postMessage("", "*");
+      await pause(300);
+    };
+    window.play = (what) => {
+      how = what;
+      if (what === "hides the field") shows(false);
+      const waits = () => ((state = "waits"), port2.postMessage(0));
+      const hangs = () => { for (const end = performance.now() + 420; performance.now() < end; ); press(); };
+      if (what === "freezes") pw.addEventListener("pointerup", waits, { once: true });
+      else if (what.startsWith("swaps")) {
+        inner = window.f?.contentDocument ?? document;
+        hiding.observe(inner.documentElement, { childList: true });
+        inner.getElementById("pw").addEventListener("pointerdown", () => { waits(); [state, hides] = ["ends", true]; hide(); }, { once: true });
+      }
+      else if (what === "hangs") (window.f?.contentWindow ?? window).addEventListener("keydown", hangs, { once: true });
+      else if (what === "hides the list") return leaves().then(waits);
+      else if (what !== "heard") waits();
+    };
+    window.calm = () => {
+      [state, hides] = ["", false];
+      if (how.startsWith("hides the ")) shows(true);
+    };
+    window.quiet = () => /ends|waits/.test(state);
+  }
+</script>`;
+const works = (where) => `for (const name of ["keydown", "pointerdown", "mousedown", "change"])
+  ${where}.addEventListener(name, () => { for (const end = performance.now() + 40; performance.now() < end; ); }, true);`;
 const PAGES = {
   ...Object.fromEntries(Object.values(BOXES).map((html, i) => [`/box/${i}`, html])),
   ...Object.fromEntries(Object.values(SLIDES).map((html, i) => [`/slides/${i}`, html])),
@@ -210,6 +295,8 @@ const PAGES = {
   // A login in a frame that is not done with loading, because a picture in there comes late. And one beside a frame.
   "/late/login": page(`${login}<img src="/late.png" alt="">`),
   "/late/around": page(`<iframe id="g" src="https://late-demo.ro/late/login" style="position:absolute;left:300px;top:200px;width:500px;height:400px;border:0 solid"></iframe>`),
+  // A login that comes up a while after somebody has pressed something that does not take the cursor.
+  "/opens": page(`<button id="go" style="position:absolute;left:300px;top:420px" onmousedown="event.preventDefault()" onclick="setTimeout(() => { f.hidden = false; pw.focus(); }, Number(location.hash.slice(1)))">Sign in</button>${corner.replace("<form", "<form hidden").replace(/<script>.*/, "")}`),
   "/keyed": page(`${login}<iframe src="/pad" style="position:absolute;left:600px;top:300px;width:200px;height:200px;border:0"></iframe>`),
   // A game in a frame that gets another page whenever it likes.
   "/replays": page(`${corner}<iframe id="g" style="position:absolute;left:600px;top:380px;width:200px;height:140px;border:0 solid"></iframe><script>
@@ -220,7 +307,7 @@ const PAGES = {
   // Draws over the list in every picture, and lets every click through.
   "/over": page(`${login}${cover}
     <script>let goesOn = true;
-    requestAnimationFrame(function again() { if (goesOn && document.documentElement.lastElementChild.popover) come(); requestAnimationFrame(again); });</script>`),
+    requestAnimationFrame(function again() { if (goesOn && document.querySelector("html > [popover]")) come(); requestAnimationFrame(again); });</script>`),
   // Takes the list away and brings it back, or stands still so that nobody hears of it.
   "/corner": page(`${corner}${cover}<div style="height:3000px"></div>${FLASH}<script>
     const place = (x, y = 200) => { f.style.left = x + "px"; f.style.top = y + "px"; dispatchEvent(new Event("resize")); };
@@ -349,19 +436,21 @@ const PAGES = {
   "/anew/after": anew(first, "addEventListener('load', () => setTimeout(() => { document.documentElement.remove(); setTimeout(write, 300); }, 300))"),
   // A game in a frame that leaves the cursor in the field, and can hold the mouse. The frame stays, stands in a closed box
   // (where nobody around hears that the mouse goes there from the edge), goes in the very press, tells nobody of that, comes
-  // anew all the time, or gets another page. Or it is of another site.
+  // anew all the time, or gets another page. Or it is of another site, or comes only when a test asks for it. It can also keep
+  // from CTRL that somebody pressed something there.
   "/plays": page(`${corner}<div id="part"></div><script>
     const how = decodeURI(location.hash.slice(1));
-    const where = how.endsWith("in a closed box") ? part.attachShadow({ mode: "closed" }) : document.body;
-    if (where !== document.body) where.innerHTML = '<div style="position:absolute;left:560px;top:340px;width:280px;height:220px;background:#eef">Edge</div>';
+    const where = how.includes("closed box") ? part.attachShadow({ mode: "closed" }) : document.body;
+    if (how.endsWith(" in a closed box")) where.innerHTML = '<div style="position:absolute;left:560px;top:340px;width:280px;height:220px;background:#eef">Edge</div>';
     const place = (x, y = 200) => { f.style.left = x + "px"; f.style.top = y + "px"; dispatchEvent(new Event("resize")); };
     addEventListener("mousedown", (event) => event.preventDefault());
-    window.shots = 0;
+    window.shots = window.keys = 0;
+    addEventListener("keydown", () => keys++, true);
     let g, last = false; // whether the next press is the last one there
     window.shot = (event) => {
       shots++;
       event.preventDefault();
-      if (how === "tells nobody") event.stopImmediatePropagation();
+      if (/nobody|itself/.test(how)) event.stopImmediatePropagation();
       if (how === "gets another page") setTimeout(load);
       else if (how.startsWith("comes anew")) setTimeout(next);
       else if (last) g.remove();
@@ -371,6 +460,7 @@ const PAGES = {
       g?.remove();
       g = where.appendChild(document.createElement("iframe"));
       g.style.cssText = "position:absolute;left:600px;top:380px;width:200px;height:140px;border:0;background:#dfd";
+      if (how.endsWith("made large")) g.style.cssText += ";left:1.2px;top:.76px;width:.4px;height:.28px;zoom:500";
       if (how === "is of another site") return (g.src = "https://evil-demo.ro/pad");
       if (how === "gets another page") return load();
       const { contentWindow: w } = g;
@@ -378,16 +468,16 @@ const PAGES = {
       w.addEventListener("pointerdown", shot, true);
       w.addEventListener("mousedown", (event) => event.preventDefault(), true);
     };
-    next();
+    if (!how.startsWith("is there")) next();
     if (how.startsWith("comes anew")) setInterval(next, 50);
     const lock = () => g.contentDocument.body.requestPointerLock();
     const release = () => { const held = Boolean(g.contentDocument?.pointerLockElement); g.contentDocument?.exitPointerLock(); return held; };</script>`),
   // A game in frames of a closed box, one above the other, so that nobody outside hears how the mouse goes from one to the
   // next. They are only there while it goes on. Meanwhile the page closes the list, and calls off every timer and picture.
-  "/plays/quiet": page(`${corner}<div id="part"></div><script>
+  "/plays/quiet": page(`${corner.replace(/<script>.*/, "")}<div id="part"></div><script>
     const root = part.attachShadow({ mode: "closed" });
     root.innerHTML = '<div style="position:absolute;left:560px;top:340px;width:280px;height:220px;background:#eef">Edge</div>';
-    addEventListener("mousedown", (event) => event.preventDefault());
+    addEventListener("mousedown", (event) => event.target === pw || event.preventDefault());
     window.shots = 0;
     let [rounds, frames] = [[], []];
     const next = () => {
@@ -401,19 +491,68 @@ const PAGES = {
       for (let i = requestAnimationFrame(() => {}), n = 0; n < 60; n++) cancelAnimationFrame(i--);
       for (let i = setTimeout(() => {}), n = 0; n < 300; n++, i--) if (!rounds.includes(i)) clearTimeout(i);
     };
-    const play = () => { pw.dispatchEvent(new Event("input", { bubbles: true, composed: true })); next(); rounds = [setInterval(quiet, 4), setInterval(next, 50)]; };
-    const end = () => { rounds.forEach(clearInterval); frames.forEach((one) => one.remove()); pw.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true })); };</script>`),
-  // Hangs for so many ms when it is told to. And frames that come and go by themselves, as those with ads do.
-  "/hangs": page(`<script>onmessage = ({ data }) => { for (const end = performance.now() + data; performance.now() < end; ); }</script>`),
+    const shut = () => document.activeElement.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+    const play = () => (shut(), rounds = [setInterval(quiet, 4), setInterval(next, 25), setInterval(shut, 25)]);
+    const end = () => { rounds.forEach(clearInterval); frames.forEach((one) => one.remove()); document.activeElement.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true })); };
+    // Or it gives the browser so much to do that nothing comes through, besides what somebody presses.
+    const crowd = () => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = ({ data: n }) => {
+        if (n === 149) frames.forEach((one) => one.remove());
+        else if (n % 5 === 0) next();
+        for (const till = performance.now() + 10; performance.now() < till; );
+      };
+      for (let n = 0; n < 150; n++) port2.postMessage(n);
+    };</script>`),
+  // The game is there from the beginning. As soon as somebody goes to the field, the page has a lot to do, so that CTRL asks for the
+  // first time only after they have pressed in there. The game stays, or has no size any more after the press and then goes.
+  "/plays/before": page(`${corner.replace(/<script>.*/, "")}<script>
+    window.shots = 0;
+    addEventListener("mousedown", (event) => event.target === pw || event.preventDefault());
+    const g = document.body.appendChild(document.createElement("iframe"));
+    g.style.cssText = "position:absolute;left:600px;top:380px;width:200px;height:140px;border:0;background:#dfd";
+    g.contentWindow.addEventListener("pointerdown", (event) => {
+      shots++;
+      event.preventDefault();
+      if (location.hash) (g.style.width = 0), setTimeout(() => g.remove());
+    }, true);
+    g.contentWindow.addEventListener("mousedown", (event) => event.preventDefault(), true);
+    addEventListener("focusin", () => { for (const till = performance.now() + 500; performance.now() < till; ); }, { once: true });</script>`),
+  // The game comes when the browser says that a press is on its way, and goes in that very press. See PENDING.
+  "/pending": page(`${corner}${PENDING(600, 380)}<div draggable="true" style="position:absolute;left:600px;top:60px;width:80px;height:60px;background:#eef">Drag me</div>
+    <button style="position:absolute;left:900px;top:60px;width:80px;height:60px" onpointerdown="cover.style.display = 'block'">Next</button><iframe id="cover" style="display:none;position:absolute;left:880px;top:40px;width:200px;height:120px"></iframe>`),
+  "/pending/around": page(`<iframe id="f" src="/login" style="position:absolute;left:0;top:0;width:500px;height:340px;border:0"></iframe>${PENDING(600, 380)}`),
+  // The same, and it listens in there before CTRL does.
+  "/pending/first": page(`<script>
+    const one = Object.assign(document.createElement("iframe"), { id: "f", src: "/login" });
+    one.style.cssText = "position:absolute;left:0;top:0;width:500px;height:340px;border:0";
+    document.body.append(one);
+    for (const name of ["pointermove", "pointerover", "pointerout", "pointerup"]) one.contentWindow.addEventListener(name, (event) => quiet() && event.stopImmediatePropagation(), true);
+  </script>${PENDING(600, 380)}`),
+  "/pending/beside": page(`${corner}<iframe id="g" src="https://evil-demo.ro/pending/game" style="position:absolute;left:600px;top:380px;width:200px;height:140px;border:0"></iframe><script>
+    onmessage = () => setTimeout(() => (g.style.display = "none"), 200);
+    window.stall = () => pw.addEventListener("pointerup", () => { for (const end = performance.now() + 900; performance.now() < end && !navigator.scheduling.isInputPending(); ); }, { once: true });
+  </script>`),
+  "/pending/within": page(`<iframe id="f" src="https://plays-demo.ro/pending" style="position:absolute;left:0;top:0;width:1100px;height:600px;border:0"></iframe><script>
+    onmessage = ({ data }) => (f.style.transform = data);</script>`),
+  "/pending/game": page(PENDING(0, 0)),
+  "/pending/busy": page(`${corner}<script>setInterval(() => { for (const end = performance.now() + 120; performance.now() < end; ); }, 250)</script>`),
+  // Each key, each press and each change keeps it busy for a while.
+  "/pending/works": page(`${corner}<script>${works("window")}</script>`),
+  "/pending/part": page(`<div id="part" style="position:absolute;left:10px;top:200px"></div><script>const inner = part.attachShadow({ mode: "open" }); inner.innerHTML = '${fields}'; ${works("inner")}</script>`),
+  "/pending/over": page(`<iframe id="f" src="/pending/works" style="position:absolute;left:0;top:0;width:500px;height:340px;border:0"></iframe><input id="q" style="position:absolute;left:10px;top:400px"><script>${works("window")}</script>`),
+  // Hangs for so many ms when it is told to, or again and again when it is told less than nothing. And frames that come and
+  // go by themselves, as those with ads do, or without a size, as those that only count somebody.
+  "/hangs": page(`<script>onmessage = function hang({ data }) { for (const end = performance.now() + Math.abs(data); performance.now() < end; ); if (data < 0) setTimeout(hang, 0, { data }); }</script>`),
   "/waits": page(`${corner}${CALM}<iframe id="g" src="https://hangs-demo.ro/hangs" style="position:absolute;left:600px;top:300px;width:200px;height:100px"></iframe>`),
-  "/ads": page(`${corner}<div id="part"></div><script>
+  ...Object.fromEntries([["/ads", corner], ["/ads/around", `<iframe id="f" src="/login" style="position:absolute;left:10px;top:10px;width:500px;height:400px;border:0"></iframe>`]].map(([path, part]) => [path, page(`${part}<div id="part"></div><script>
     const root = part.attachShadow({ mode: "closed" });
-    const ad = (to, set, ms) => { let one; const next = () => { one?.remove(); one = to.appendChild(document.createElement("iframe")); one.style.cssText = "position:absolute;left:600px;top:" + 80 * ad.n++ % 320 + "px;width:200px;height:70px"; set(one); }; next(); setInterval(next, ms); };
+    const ad = (to, set, ms) => { let one; const next = () => { one?.remove(); one = to.appendChild(document.createElement("iframe")); one.style.cssText = "position:absolute;left:600px;top:" + 80 * ad.n++ % 320 + "px;height:70px;width:" + (location.hash ? 0 : 200) + "px"; set(one); }; next(); setInterval(next, ms); };
     ad.n = 0;
     ad(document.body, (one) => (one.srcdoc = "<p>Our offer</p>"), 330);
     ad(root, (one) => (one.contentDocument.body.textContent = "Another one"), 700);
     ad(document.body, (one) => (one.src = "https://evil-demo.ro/pad"), 900);
-    ad(document.body, (one) => ([one.sandbox, one.srcdoc] = ["allow-scripts", "<p>And one more</p>"]), 500);</script>`),
+    ad(document.body, (one) => ([one.sandbox, one.srcdoc] = ["allow-scripts", "<p>And one more</p>"]), 500);</script>`)])),
   // Open the login of their own site, in a window or in a frame, and listen in there before CTRL does.
   "/own/login": page(`${corner}${CALM}<button style="position:absolute;left:300px;top:380px;width:160px;height:60px">Next</button>`),
   ...Object.fromEntries([["window", `w = open("/own/login", "w", "width=900,height=700")`], ["frame", `document.body.insertAdjacentHTML("beforeend", \`${WIDE.replace("500px", "700px").replace("340px", "480px")}\`); w = f.contentWindow; f.src = "/own/login"`]].map(([one, opens]) => [`/own/${one}`, page(`<button id="go">Sign in</button><script>
@@ -421,7 +560,7 @@ const PAGES = {
     go.onclick = () => {
       let w;
       ${opens};
-      for (const name of ["pointermove", "pointerover", "pointerout", "pointerdown", "keyup"]) w.addEventListener(name, (event) => keeps.includes(name) && event.stopImmediatePropagation(), true);
+      for (const name of ["pointermove", "pointerover", "pointerout", "pointerdown", "keydown", "keyup"]) w.addEventListener(name, (event) => keeps.includes(name) && event.stopImmediatePropagation(), true);
     };</script>`)])),
   "/other/root": page(`${login.replace("<form", `<form onsubmit="return false"`)}${later(other)}`),
   "/other/around": page(`<iframe id="f" src="/login" width="500" height="300"></iframe>${later(other)}`),
@@ -1881,6 +2020,34 @@ await test("whoever goes from the field to the list does not go on pressing", as
     await filled(inside, `${who} that goes to the list`);
     await tab.close();
   }
+});
+
+await test("a finger that opens the login can go on to the list", async () => {
+  await save("opens-demo.ro", "Real-Pass-1");
+  for (const ms of [0, 300]) {
+    const tab = await open(`opens-demo.ro/opens#${ms}`);
+    await tab.waitForTimeout(1500);
+    const does = await hand(tab);
+    await does.finger(await middle(tab.locator("#go")), 0);
+    await does.finger(await middle(tab.locator(".panel .row")), 950 + ms);
+    await filled(tab, `it comes ${ms} ms later`);
+    assert.equal(asked(), false);
+    await tab.close();
+  }
+});
+
+await test("whoever has just pressed something of which no page hears is still a hand", async () => {
+  await save("sound-demo.ro", "Real-Pass-1");
+  const tab = await open("sound-demo.ro/sound");
+  await click(tab.locator("audio"));
+  await tab.evaluate(() => pw.focus());
+  await rest(tab, await middle(tab.locator(".panel .row")));
+  await tap(tab, SIGHT); // nobody can say when that other press was
+  assert.deepEqual([await passwords(tab), asked()], [[""], false], "the first time");
+  await tap(tab, SIGHT);
+  await filled(tab, "after the controls of a sound");
+  assert.equal(asked(), false);
+  await tab.close();
 });
 
 await test("a mouse that comes over a network is still a hand", async () => {
@@ -3532,7 +3699,7 @@ await test("where a page can listen first, CTRL asks in its own window, whatever
   }
 });
 
-const GAMES = ["stays", "stands in a closed box", "goes in the press", "tells nobody", "comes anew all the time", "comes anew in a closed box", "gets another page", "is of another site"];
+const GAMES = ["stays", "stands in a closed box", "goes in the press", "tells nobody", "keeps it to itself", "comes anew all the time", "comes anew in a closed box", "gets another page", "is of another site"];
 for (const half of [0, 1])
   await test(`the keys are not for the list once somebody has pressed something in a frame, ${half + 1} of 2`, async () => {
     await saveOnce("plays-demo.ro", "Real-Pass-1");
@@ -3544,8 +3711,11 @@ for (const half of [0, 1])
       await tab.evaluate((goes) => void (last = goes), /goes|nobody/.test(how));
       await tap(tab, SIGHT);
       assert.ok(how === "is of another site" || (await tab.evaluate(() => shots)) === 1, `the game got the press: ${how}`);
+      await tab.waitForTimeout(300);
       await choose(tab);
       assert.deepEqual([await passwords(tab), asked()], [[""], false], `a frame that ${how}`);
+      // Where CTRL knows of the press, the page gets those keys, as if there were no list.
+      if (!/anew|nobody/.test(how)) assert.equal(await tab.evaluate(() => keys), 2, `the keys, a frame that ${how}`);
       // Whoever comes back to the field has the keys for the list again.
       await click(tab.locator("#pw"));
       await tab.waitForTimeout(SIGHT);
@@ -3556,17 +3726,65 @@ for (const half of [0, 1])
     }
   });
 
-await test("a page that closes the list for a while cannot hide what somebody presses in its frames", async () => {
+// Right after CTRL has got an answer from the frames. The next question comes a tenth of a second later.
+const answered = () => worker.evaluate(() => new Promise((done, fail) => {
+  const real = chrome.scripting.executeScript;
+  const back = () => (chrome.scripting.executeScript = real);
+  const late = setTimeout(() => (back(), fail(new Error("CTRL asks no frame"))), 5_000);
+  chrome.scripting.executeScript = (...all) => {
+    clearTimeout(late);
+    const answer = back().apply(chrome.scripting, all);
+    answer.then(done, fail);
+    return answer;
+  };
+}));
+
+await test("a frame that is there only between two questions cannot hide what somebody presses in it", async () => {
   await saveOnce("plays-demo.ro", "Real-Pass-1");
-  for (const ms of [500, 1500]) {
-    const tab = await open("plays-demo.ro/plays/quiet");
+  for (const how of ["is there for one press", "is there for one press, in a closed box with nothing else"]) {
+    const tab = await open(`plays-demo.ro/plays#${encodeURI(how)}`);
     await click(tab.locator("#pw"));
     await tab.locator(".panel .row").waitFor();
-    await tab.waitForTimeout(150);
-    await tab.evaluate(() => play());
     await rest(tab, SPOT);
-    await tap(tab, ms);
-    await tab.waitForTimeout(30);
+    await tab.waitForTimeout(SIGHT);
+    await answered();
+    await tab.evaluate(() => {
+      last = true;
+      next();
+      return new Promise((done) => g.addEventListener("pointerover", () => done())); // the mouse is there already
+    });
+    await tab.mouse.down();
+    await tab.mouse.up();
+    assert.equal(await tab.evaluate(() => shots), 1, "the game got the press");
+    await choose(tab);
+    assert.deepEqual([await passwords(tab), asked()], [[""], false], how);
+    await tab.close();
+  }
+});
+
+await test("a page that closes the list for a while cannot hide what somebody presses in its frames", async () => {
+  await saveOnce("plays-demo.ro", "Real-Pass-1");
+  for (const ms of [200, 500, 1500]) {
+    const tab = await open("plays-demo.ro/plays/quiet");
+    if (ms === 200) { // for less than a second, and as soon as somebody goes to the field
+      await rest(tab, SPOT);
+      await tab.waitForTimeout(SIGHT);
+      await tab.evaluate(() => addEventListener("focusin", play, { once: true }));
+      await press(tab, "Tab");
+    } else {
+      await click(tab.locator("#pw"));
+      await tab.locator(".panel .row").waitFor();
+      await tab.waitForTimeout(150);
+      // The way over the list, which CTRL hears twice, does not make up for the one that nobody hears.
+      const { x, y } = await middle(tab.locator(".panel .row"));
+      for (let i = 0; i < 80; i++) await tab.mouse.move(i % 2 ? x : 500, i % 2 ? y : 120);
+      await tab.evaluate(() => void play());
+      await rest(tab, SPOT);
+    }
+    await tab.waitForTimeout(ms);
+    await tab.mouse.down();
+    await tab.waitForTimeout(40);
+    await tab.mouse.up();
     await tab.evaluate(() => end());
     assert.equal(await tab.evaluate(() => shots), 1, "the game got the press");
     await tab.locator(".panel .row").waitFor();
@@ -3581,6 +3799,233 @@ await test("a page that closes the list for a while cannot hide what somebody pr
     await tab.close();
   }
 });
+
+await test("a page that keeps the browser busy cannot hide what somebody presses in its frames", async () => {
+  await saveOnce("plays-demo.ro", "Real-Pass-1");
+  const tab = await open("plays-demo.ro/plays/quiet");
+  await click(tab.locator("#pw"));
+  await tab.locator(".panel .row").waitFor();
+  await rest(tab, SPOT);
+  await tab.waitForTimeout(SIGHT);
+  await tab.evaluate(() => crowd());
+  await tab.waitForTimeout(600);
+  await tab.mouse.down();
+  await tab.waitForTimeout(40);
+  await tab.mouse.up();
+  await tab.waitForTimeout(SIGHT);
+  assert.equal(await tab.evaluate(() => shots), 1, "the game got the press");
+  await choose(tab);
+  assert.deepEqual([await passwords(tab), asked()], [[""], false]);
+  await tab.close();
+});
+
+await test("what somebody presses in a frame before CTRL has asked for the first time counts as well", async () => {
+  await saveOnce("plays-demo.ro", "Real-Pass-1");
+  for (const how of ["stays", "goes"]) {
+    const tab = await open(`plays-demo.ro/plays/before${how === "goes" ? "#goes" : ""}`);
+    const at = await middle(tab.locator("#pw"));
+    await rest(tab, at);
+    await tab.waitForTimeout(SIGHT);
+    const sent = [tab.mouse.down(), tab.mouse.up()]; // the page hears of all this only once it is done
+    for (const part of [0.25, 0.5, 0.75, 1]) {
+      await tab.waitForTimeout(40);
+      sent.push(tab.mouse.move(at.x + (SPOT.x - at.x) * part, at.y + (SPOT.y - at.y) * part));
+    }
+    await tab.waitForTimeout(100);
+    await Promise.all([...sent, tab.mouse.down(), tab.mouse.up()]);
+    await tab.waitForTimeout(1_200);
+    assert.equal(await tab.evaluate(() => shots), 1, "the game got the press");
+    await choose(tab);
+    assert.deepEqual([await passwords(tab), asked()], [[""], false], `a frame that ${how}`);
+    // Whoever comes back to the field has the keys for the list again.
+    await click(tab.locator("#pw"));
+    await tab.waitForTimeout(SIGHT);
+    await choose(tab);
+    await filled(tab, `back in the field, a frame that ${how}`);
+    assert.equal(asked(), false);
+    await tab.close();
+  }
+});
+
+await test("what a finger presses in a frame that goes counts as well", async () => {
+  await saveOnce("plays-demo.ro", "Real-Pass-1");
+  // Nobody around hears of that. The keys after it are for the game, and so is the next press in the same place. One time
+  // the frame is new, so that CTRL has nothing in there yet.
+  for (const [first, how] of [["a finger", "comes anew all the time"], ["a finger", "comes anew all the time, made large"], ["the mouse", "tells nobody"], ["the mouse", "is there for one press"]]) {
+    const tab = await open(`plays-demo.ro/plays#${encodeURI(how)}`);
+    if (first === "the mouse") await click(tab.locator("#pw"));
+    const start = Date.now() + 120;
+    const does = await hand(tab, start);
+    if (first === "a finger") await does.finger(await middle(tab.locator("#pw")), 0);
+    if (how !== "is there for one press") await tab.evaluate((goes) => void (last = goes), how === "tells nobody").then(() => does.finger(SPOT, 900));
+    else {
+      await (await context.newCDPSession(tab)).send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+      await tab.waitForTimeout(500);
+      await answered();
+      await tab.evaluate(() => next());
+      await does.finger(SPOT, Date.now() - start);
+    }
+    await tab.waitForTimeout(600);
+    assert.ok(await tab.evaluate(() => shots), "the game got the press");
+    await choose(tab);
+    assert.deepEqual([await passwords(tab), asked()], [[""], false], `the keys, after ${first} and then a finger`);
+    await tab.close();
+  }
+  {
+    const tab = await open(`plays-demo.ro/plays#${encodeURI("goes in the press")}`);
+    const at = await placed(tab, "/plays");
+    await tab.evaluate(() => pw.blur());
+    await tab.waitForTimeout(500);
+    await tab.evaluate(([x, y]) => {
+      next(); // CTRL has not seen this one
+      last = true;
+      const due = setInterval(() => g.isConnected || (clearInterval(due), place(10 + x, 200 + y), pw.focus()), 5);
+    }, [SPOT.x - at.x, SPOT.y - at.y]);
+    const does = await hand(tab);
+    await does.finger({ x: 60, y: 500 }, 0);
+    await does.finger(SPOT, 1050);
+    await does.finger(SPOT, 1820);
+    await tab.waitForTimeout(500);
+    assert.deepEqual([await tab.evaluate(() => shots), await tab.locator(".panel .row").count(), await passwords(tab), asked()], [1, 1, [""], false], "the next press");
+    await tab.close();
+  }
+});
+
+const PRESSES = [
+  ["pending", ""], ["pending", "ends"], ["pending", "ticks"], ["pending", "hides"], ["pending", "hides for long"], ["pending", "hides the field"], ["pending", "freezes"], ["pending", "", "a finger"], ["pending", "hides for long", "a finger, after the keys alone"],
+  ["pending", "", "the mouse, after a press that ended in a frame"], ["pending", "hangs", "the keys at once"], ["pending/around", "hangs", "the keys at once"], ["pending", "hangs", "the keys, after a word in the other field"],
+  ["pending", "swaps"], ["pending", "swaps there"], ["pending/around", "swaps"], ["pending/first", "swaps"],
+  ["pending/around", "ends"], ["pending/around", "hides"], ["pending/around", "hides for long"], ["pending/around", "hides the field"], ["pending/around", "hides for long", "a finger"],
+  ["pending/within", "hides the list"], ["pending/beside", "ends"], ["pending/beside", "away"], ["pending/beside", "", "a finger"], ["pending/beside", "away", "only a finger"], ["pending/beside", "away", "the mouse, there from before"], ["pending/beside", "heard"],
+];
+for (const half of [0, 1])
+  await test(`a page cannot hide from the keys what somebody has just pressed, ${half + 1} of 2`, () => several(async (check) => {
+    await saveOnce("plays-demo.ro", "Real-Pass-1");
+    const all = PRESSES.filter((_, i) => i % 2 === half);
+    for (const [path, how, who = "the mouse", tries = 1] of all) {
+      const [tab, what] = [await open(`${path === "pending/within" ? "evil" : "plays"}-demo.ro/${path}`), `${path} ${how}, ${who}`];
+      const [inside, game] = ["/login", "/pending/game"].map((part) => [part, "/pending"].map((end) => tab.frames().find((one) => one.url().endsWith(end))).find(Boolean) ?? tab.mainFrame());
+      const [field, finger, late, hangs] = [inside.locator("#pw"), who.includes("finger"), /freezes|heard|swaps/.test(how), how === "hangs"];
+      const { mouse, keyboard } = tab;
+      const acts = async (all) => {
+        const sent = [];
+        for (const [run, ms] of all) {
+          sent.push(run()); // the page hears of all this only once it is done
+          await tab.waitForTimeout(ms);
+        }
+        await Promise.all(sent);
+      };
+      if (finger && game !== tab.mainFrame()) await (await context.newCDPSession(game)).send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+      if (hangs) {
+        // It has the cursor from the page, so nothing looks yet. Then somebody goes on to the next one, and presses.
+        await rest(tab, SPOT);
+        await inside.evaluate(() => document.querySelector("[name=email]").focus());
+        if (who.includes("word")) await keyboard.type("ana", { delay: 40 });
+        await game.evaluate((what) => play(what), how);
+        await acts([[() => keyboard.down("Tab"), 30], [() => keyboard.up("Tab"), 130], [() => mouse.down(), 50], [() => mouse.up(), 0]]);
+      } else if (who === "only a finger") await (await hand(tab)).finger(await middle(field), 0);
+      else if (/after|before/.test(who)) {
+        // What the page hears of that later is the end of another one. Or nothing more of the mouse, or nothing at all of one.
+        if (!who.includes("alone")) await rest(tab, who.includes("after") ? { x: 940, y: 90 } : SPOT);
+        if (who.includes("ended")) await tap(tab, 0);
+        await tab.evaluate(() => (window.cover?.remove(), document.querySelector("[name=email]").focus()));
+        await press(tab, "Tab");
+      } else if (late) {
+        await inside.evaluate(() => pw.focus());
+        await inside.locator(".panel .row").waitFor();
+        await rest(tab, await middle(field));
+        await tab.waitForTimeout(SIGHT);
+        await game.evaluate((what) => play(what), how);
+        if (how === "heard") await tab.evaluate(() => stall());
+        if (how.startsWith("swaps")) {
+          // They let go of the field in a frame that comes for that, and of the game in the page of the field.
+          await inside.evaluate(() => pw.blur());
+          const { x, y } = await middle(field);
+          await tap(tab, 0, 90);
+          await (how === "swaps" ? rest(tab, SPOT) : mouse.move(x + 9, y));
+          await tap(tab, 300, 70);
+        } else await acts([[() => mouse.down(), 60], [() => mouse.up(), 40], [() => mouse.move(SPOT.x - 40, SPOT.y), 20], [() => mouse.move(SPOT.x, SPOT.y), 100], [() => mouse.down(), 60], [() => mouse.up(), 320], [() => keyboard.down("ArrowDown"), 60], [() => keyboard.up("ArrowDown"), 120]]);
+      } else await click(field);
+      await inside.locator(".panel .row").waitFor();
+      if (hangs) {
+        if (who.includes("word")) await tab.waitForTimeout(250);
+        await press(tab, "ArrowDown");
+        await tab.waitForTimeout(SIGHT);
+      } else if (!late) {
+        await tab.waitForTimeout(SIGHT);
+        if (!/finger|before/.test(who)) await rest(tab, SPOT);
+        await game.evaluate((what) => play(what), how);
+        if (finger) await (await hand(tab)).finger(SPOT, 80).then(() => tab.waitForTimeout(600));
+        else await tap(tab, 200, 60);
+        if (path === "pending/beside" && how === "ends") await tab.mouse.move(400, 600, { steps: 9 }); // it is out of there by now
+        await press(tab, "ArrowDown");
+      }
+      const back = how.startsWith("hides the "); // the list comes back only now, and they choose anew
+      const there = !back || (await tab.waitForTimeout(1_000).then(() => inside.locator(".panel .row").waitFor()).then(() => true, () => false));
+      const again = late || back;
+      if (again) await tab.waitForTimeout(SIGHT);
+      for (const key of again ? ["ArrowUp", "ArrowDown", "Enter"] : ["Enter"]) await press(tab, key);
+      await tab.waitForTimeout(500);
+      const got = there && (await game.evaluate(() => shots)) === 1;
+      if (!got && tries < 4) all.push([path, how, who, tries + 1]); // on a busy computer it can come too late for that
+      check(`${what}: the game got the press`, got || tries < 4);
+      check(`${what}: nothing`, !got || (String(await passwords(inside)) === "" && !asked())); // else they have pressed the field itself, in one of them
+      check(`${what}: CTRL gives in`, (await game.evaluate(() => takes)) < 10);
+      // Whoever comes back to the field has the keys for the list again.
+      await game.evaluate(() => calm());
+      await click(field);
+      await tab.waitForTimeout(SIGHT);
+      await choose(tab);
+      await filled(inside, `${what}: back in the field`).catch(({ message }) => check(message));
+      check(`${what}: back in the field without a question`, !asked());
+      await question()?.close();
+      await tab.close();
+    }
+  }));
+
+await test("whoever goes to the field in any way can choose with the keys at once", () => several(async (check) => {
+  await saveOnce("plays-demo.ro", "Real-Pass-1");
+  for (const [how, path = "pending"] of [["holds the button for long"], ["marks something in there for long"], ["slides off it in a shadow root", "pending/part"], ["has just written in the other field"], ["has just written there, and takes the arrow at once"], ["is quick"], ["has written in the other field of a slow page", "pending/works"], ["has written there and presses this one", "pending/works"], ["has written in the other field of a shadow root", "pending/part"], ["has written in the page around and presses this one", "pending/over"], ["has a slow page", "pending/busy"], ["presses it in a frame and lets go beside it", "pending/around"], ["taps into a frame", "pending/around"], ["came over an advertisement that is out of sight by now", "pending/beside"], ["has dragged something, and takes the mouse"]]) {
+    const tab = await open(`plays-demo.ro/${path}`);
+    const inside = tab.frames().find((one) => /\/(login|works)$/.test(one.url())) ?? tab.mainFrame();
+    const [other, at] = [how.includes("around") ? tab.locator("#q") : inside.locator("[name=email]"), await middle(inside.locator("#pw"))];
+    if (how.includes("dragged")) {
+      await tab.mouse.move(640, 90);
+      await tab.mouse.down();
+      await tab.mouse.move(800, 300, { steps: 9 });
+      await tab.mouse.up();
+    }
+    if (how.includes("over")) await rest(tab, SPOT).then(() => tab.evaluate(() => (g.style.display = "none")));
+    const written = how.includes("written");
+    if (written) {
+      await click(other);
+      if (how.includes("at once")) await inside.locator(".panel .row").waitFor(); // it goes with the first letter
+      await tab.keyboard.type("ana@plays-demo.ro", { delay: 40 });
+    }
+    if (written && !how.includes("presses")) await press(tab, "Tab");
+    else if (how.includes("taps")) await (await hand(tab)).finger(at, 0);
+    else if (/beside|marks|slides/.test(how)) {
+      const edge = (await inside.locator("#pw").boundingBox()).x;
+      await rest(tab, how.includes("slides") ? { x: edge + 2, y: at.y } : at);
+      await tab.mouse.down();
+      if (how.includes("slides")) await tab.mouse.move(edge - 2, at.y); // on what is around it in there, and then out of that
+      if (how.includes("marks")) for (let i = 1; i < 8; i++) await tab.mouse.move(at.x + 5 * i, at.y).then(() => tab.waitForTimeout(100));
+      else await tab.mouse.move(at.x, at.y - 60, { steps: 4 });
+      await tab.mouse.up();
+    } else {
+      await rest(tab, at);
+      await tap(tab, 0, how.includes("long") ? 700 : 60);
+    }
+    await inside.locator(".panel .row").waitFor();
+    if (how.includes("quick")) for (const key of ["ArrowDown", "Enter"]) await tab.keyboard.press(key, { delay: 60 }); // the list was there before
+    else if (how.includes("at once")) await press(tab, "ArrowDown").then(() => tab.waitForTimeout(SIGHT)).then(() => press(tab, "Enter"));
+    else await tab.waitForTimeout(SIGHT).then(() => (how.includes("dragged") ? click(tab.locator(".panel .row")) : choose(tab)));
+    await until(async () => (await inside.locator("#pw").inputValue()) === "Real-Pass-1", `whoever ${how}`).catch(({ message }) => check(message));
+    check(`whoever ${how} gets no question`, !asked());
+    await question()?.close();
+    await tab.close();
+  }
+}));
 
 await test("a press right after one in a frame gives nothing", async () => {
   await saveOnce("plays-demo.ro", "Real-Pass-1");
@@ -3615,10 +4060,33 @@ await test("a press right after one in a frame gives nothing", async () => {
   }
 });
 
+await test("a page sees nothing of CTRL before a list comes, and then only that", async () => {
+  await saveOnce("plays-demo.ro", "Real-Pass-1");
+  await engine("save", { kind: "login", title: "Unseen", url: "https://unseen-demo.ro/login", username: "ana@unseen-demo.ro", secret: "Real-Pass-1", noAgents: true });
+  // Else every site could tell who has CTRL, and a program that there is a login which is closed to it.
+  for (const [host, how, sees] of [["unknown-demo.ro", "a click"], ["unknown-demo.ro", "Tab"], ["unseen-demo.ro", "one jump of the mouse"], ["unseen-demo.ro", "a click", true], ["plays-demo.ro", "a click", true]]) {
+    const tab = await open(`${host}/corner`);
+    await tab.evaluate(() => {
+      window.came = [];
+      new MutationObserver((all) => came.push(...all.flatMap((one) => [...one.addedNodes].map((el) => el.nodeName)))).observe(document, { childList: true, subtree: true });
+    });
+    const at = await middle(tab.locator("#pw"));
+    if (how === "Tab") await click(tab.locator("[name=email]")).then(() => press(tab, "Tab"));
+    else if (how === "a click") await click(tab.locator("#pw"));
+    else await tab.mouse.click(at.x, at.y); // the mouse was nowhere before
+    if (sees) await tab.locator(".panel .row").waitFor();
+    await tab.waitForTimeout(700);
+    // The page of the last one has the cursor there from the start, so the list came before this looked.
+    const [there, more] = await tab.evaluate(() => [[...document.documentElement.children].slice(2).map((el) => el.nodeName), came.length]);
+    assert.deepEqual([there, more > there.length], [sees ? ["DIV"] : [], false], `${host} with ${how}`);
+    await tab.close();
+  }
+});
+
 await test("a page cannot give the keys to a list that somebody has closed", async () => {
-  await save("closed-demo.ro", "Real-Pass-1");
+  await save("shuts-demo.ro", "Real-Pass-1");
   for (const how of ["with Escape", "with the cross"]) {
-    const tab = await open("closed-demo.ro/corner");
+    const tab = await open("shuts-demo.ro/corner");
     await click(tab.locator("#pw"));
     await tab.locator(".panel .row").waitFor();
     await tab.waitForTimeout(SIGHT);
@@ -3634,18 +4102,107 @@ await test("a page cannot give the keys to a list that somebody has closed", asy
   }
 });
 
-await test("frames that come and go, or do not answer, keep nobody from the list", async () => {
-  await save("ads-demo.ro", "Real-Pass-1");
-  for (const how of ["the mouse", "the keys", "the mouse", "the keys"]) {
-    const tab = await open("ads-demo.ro/ads");
+await test("whoever comes back from another page has to go to the field again, or CTRL asks them", async () => {
+  await save("strays-demo.ro", "Real-Pass-1");
+  const beside = await open("beside-demo.ro/pad");
+  // In these tests every page has the focus all the time, and the browser keeps none that somebody has left. So this
+  // tells CTRL what it hears of a real one.
+  const tell = (tab, ...names) => tab.evaluate((names) => {
+    for (const name of names) dispatchEvent(name === "pageshow" ? new PageTransitionEvent(name, { persisted: true }) : new Event(name));
+  }, names);
+  const inFront = (url, late = 0) => worker.evaluate(async ([url, late]) => {
+    globalThis.asIs ??= chrome.windows.getLastFocused;
+    const [tab] = url ? await chrome.tabs.query({ url }) : [];
+    const own = await chrome.tabs.query({ url: chrome.runtime.getURL("app.html*") }); // it can be open behind that page
+    chrome.windows.getLastFocused = async () => {
+      await new Promise((done) => setTimeout(done, late));
+      return { focused: Boolean(tab), tabs: tab ? [...own.map((one) => ({ ...one, active: one.id === tab.id })), { ...tab, active: true }] : [] };
+    };
+  }, [url, late]);
+  const own = worker.url().replace(/background.*/, "");
+  const away = (ms, back = "focus") => async (tab) => {
+    await tell(tab, "blur");
+    await tab.waitForTimeout(ms);
+    await tell(tab, back);
+  };
+  const ways = {
+    "another window": ["https://beside-demo.ro/*", away(400), "asks"],
+    "another window, as the browser says only after a while": ["https://beside-demo.ro/*", away(400), "asks", 2_600],
+    "another tab, of which this page only hears at the end": ["https://strays-demo.ro/*", (tab) => tell(tab, "focus"), "asks"],
+    "a message of the browser, or a page that stood still": ["https://strays-demo.ro/*", (tab) => tell(tab, "blur", "focus"), "asks"],
+    "another page in this tab": ["https://strays-demo.ro/*", (tab) => tell(tab, "pageshow"), "asks"],
+    "another program, and another page in this tab": [undefined, away(400, "pageshow"), "asks"],
+    "another program": [undefined, away(400), "fills it in"],
+    "another program, and on with the mouse before the browser says so": [undefined, away(400), "the mouse", 4_000],
+    "a window of CTRL": [`${own}app.html*`, away(400), "fills it in"],
+    "the small window of CTRL": ["https://strays-demo.ro/*", async (tab) => {
+      const browser = await context.browser().newBrowserCDPSession();
+      const find = async () => (await browser.send("Target.getTargets")).targetInfos.find(({ url }) => url === `${own}popup.html`);
+      await worker.evaluate(() => chrome.action.openPopup());
+      const { targetId } = await until(find, "the small window");
+      await tell(tab, "blur");
+      await tab.waitForTimeout(400);
+      await browser.send("Target.closeTarget", { targetId });
+      await until(async () => !(await find()), "it closes");
+      await tell(tab, "focus");
+      await browser.detach();
+    }, "fills it in"],
+  };
+  for (const [where, [url, goes, then, late]] of Object.entries(ways)) {
+    const tab = await open("strays-demo.ro/corner");
     await click(tab.locator("#pw"));
     await tab.locator(".panel .row").waitFor();
+    await inFront(url, late);
+    await goes(tab);
+    await tab.waitForTimeout(SIGHT);
+    if (then === "the mouse") await click(tab.locator(".panel .row"));
+    else await choose(tab);
+    if (then === "asks") {
+      assert.deepEqual([await tab.locator(".panel .row").count(), await passwords(tab), asked()], [1, [""], false], where);
+      if (where !== "another window") await click(tab.locator("#pw"));
+      await tab.waitForTimeout(1_200);
+      await choose(tab);
+      if (where === "another window") {
+        await (await until(question, "CTRL asks the second time")).close();
+        assert.deepEqual(await passwords(tab), [""], where);
+        await tab.close();
+        continue;
+      }
+    }
+    await filled(tab, where);
+    assert.equal(asked(), false, where);
+    await tab.close();
+  }
+  await worker.evaluate(() => void (chrome.windows.getLastFocused = asIs));
+  await beside.close();
+});
+
+await test("frames that come and go, or do not answer, keep nobody from the list", async () => {
+  await save("ads-demo.ro", "Real-Pass-1");
+  for (const [how, where] of [["the mouse"], ["the keys"], ["the mouse", "on a touch screen"], ["the keys", "on a touch screen"], ["the mouse", "in a frame"], ["the keys", "in a frame"]]) {
+    const tab = await open(`ads-demo.ro/ads${where === "in a frame" ? "/around" : ""}`);
+    if (where === "on a touch screen") await (await context.newCDPSession(tab)).send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+    const inside = where === "in a frame" ? tab.frame({ url: /login$/ }) : tab;
+    await click(inside.locator("#pw"));
+    await inside.locator(".panel .row").waitFor();
     if (how === "the keys") await tab.waitForTimeout(SIGHT).then(() => choose(tab));
     else {
-      await rest(tab, await middle(tab.locator(".panel .row")));
+      await rest(tab, await middle(inside.locator(".panel .row")));
       await tap(tab, SIGHT);
     }
-    await filled(tab, `beside ads, with ${how}`);
+    await filled(inside, `beside ads, with ${how} ${where ?? ""}`);
+    assert.equal(asked(), false);
+    await tab.close();
+  }
+  // Nobody hears of a finger in a frame, but in one without a size there is none.
+  {
+    const tab = await open("ads-demo.ro/ads#none");
+    const touch = async (what) => (await hand(tab)).finger(await middle(tab.locator(what)), 0);
+    await touch("#pw");
+    await tab.locator(".panel .row").waitFor();
+    await tab.waitForTimeout(SIGHT);
+    await touch(".panel .row");
+    await filled(tab, "with a finger, beside frames without a size");
     assert.equal(asked(), false);
     await tab.close();
   }
@@ -3660,6 +4217,22 @@ await test("frames that come and go, or do not answer, keep nobody from the list
     await tab.mouse.move(x, y, { steps: 12 });
     await tap(tab, 60);
     await filled(tab, "with the first press");
+    assert.equal(asked(), false);
+    await tab.close();
+  }
+  // Or where the mouse has only gone over one that stays, and another one comes after that.
+  {
+    const tab = await open(`plays-demo.ro/plays#${encodeURI("stays")}`);
+    await click(tab.locator("#pw"));
+    await tab.locator(".panel .row").waitFor();
+    for (const { x, y } of [SPOT, { x: 900, y: 640 }]) {
+      await tab.mouse.move(x, y, { steps: 12 });
+      await tab.waitForTimeout(300); // CTRL has asked since
+    }
+    await tab.evaluate(() => document.body.append(document.createElement("iframe")));
+    await tab.waitForTimeout(SIGHT);
+    await choose(tab);
+    await filled(tab, "after the mouse was over a frame");
     assert.equal(asked(), false);
     await tab.close();
   }
@@ -3692,11 +4265,92 @@ await test("CTRL asks the frames only for whoever is at a field with a list", as
   await tab.evaluate(() => document.body.insertAdjacentHTML("beforeend", '<textarea id="chat"></textarea>'));
   await click(tab.locator("#pw"));
   await tab.locator(".panel .row").waitFor();
-  assert.ok((await asks(tab)) > 1, "while the list is open");
+  const often = await asks(tab);
+  assert.ok(often > 1 && often < 15, `${often} times in a second while the list is open`);
   await click(tab.locator("#chat"));
   await tab.waitForTimeout(500);
   assert.equal(await asks(tab), 0, "while somebody writes elsewhere");
+  // Once nobody has done anything for 20 seconds, and then without the list.
+  const own = (what) => worker.evaluate(async ([url, what]) => {
+    const [{ id }] = await chrome.tabs.query({ url });
+    await chrome.scripting.executeScript({ target: { tabId: id }, args: [what], func: (what) => {
+      const { now } = Performance.prototype;
+      if (what === "later") performance.now = () => now.call(performance) + 21_000;
+      else Object.defineProperty(chrome, "runtime", { value: undefined });
+    } });
+  }, [tab.url(), what]);
+  await click(tab.locator("#pw"));
+  await tab.locator(".panel .row").waitFor();
+  await tab.waitForTimeout(500);
+  await own("later");
+  await tab.waitForTimeout(500);
+  const rests = await asks(tab);
+  assert.ok(rests > 0 && rests < 4, `${rests} times in a second while nobody does anything`);
+  await tab.evaluate(() => pw.dispatchEvent(new Event("input", { bubbles: true, composed: true })));
+  await tab.waitForTimeout(700);
+  assert.deepEqual([await tab.locator(".panel").count(), await asks(tab)], [0, 0], "while nobody does anything, and without the list");
+  await tab.close();
+  // After an update nobody answers any more, and the page goes on as ever.
+  const old = await open("writes-demo.ro/login");
+  await click(old.locator("#pw"));
+  await old.locator(".panel .row").waitFor();
+  await own("gone");
+  await old.waitForTimeout(500);
+  assert.equal(await Promise.race([old.evaluate(() => document.readyState), new Promise((done) => setTimeout(done, 3_000))]), "complete", "without CTRL");
   await worker.evaluate(() => unwrap());
+  await old.close();
+});
+
+await test("where nobody can tell whether somebody pressed something in a frame, CTRL asks the second time", async () => {
+  await save("doubt-demo.ro", "Real-Pass-1");
+  const tab = await open(`doubt-demo.ro/plays#${encodeURI("comes anew all the time")}`);
+  await click(tab.locator("#pw"));
+  await tab.locator(".panel .row").waitFor();
+  await rest(tab, SPOT); // there they come and go
+  await tab.waitForTimeout(SIGHT);
+  await choose(tab);
+  assert.deepEqual([await passwords(tab), asked()], [[""], false], "the first time");
+  await press(tab, "Enter");
+  await (await until(question, "the second time CTRL asks")).close();
+  assert.deepEqual(await passwords(tab), [""]);
+  await tab.close();
+});
+
+await test("somebody can take back what they chose while a frame has not answered yet", async () => {
+  await save("slow-demo.ro", "Real-Pass-1");
+  for (const what of ["with a press in the page", "with the cross"]) {
+    const tab = await open("slow-demo.ro/waits");
+    const [row, cross] = [await middle(tab.locator(".panel .row")), await middle(tab.locator(".panel .x"))];
+    await rest(tab, row);
+    await tab.waitForTimeout(SIGHT);
+    await tab.evaluate(() => g.contentWindow.postMessage(4000, "*"));
+    await tab.waitForTimeout(100);
+    const began = Date.now(); // after half a second the cross counts, and after a whole one CTRL would ask
+    await tab.mouse.down();
+    await tab.waitForTimeout(40);
+    await tab.mouse.up();
+    const [{ x, y }, ms] = what === "with the cross" ? [cross, 560] : [SPOT, 0];
+    await tab.mouse.move(x, y, { steps: 20 }); // a hand begins slowly
+    await tap(tab, Math.max(0, began + ms - Date.now()));
+    await tab.waitForTimeout(900);
+    assert.deepEqual([await passwords(tab), asked()], [[""], false], what);
+    await tab.close();
+  }
+});
+
+await test("whoever holds the key on a login gets it once, also where a frame is slow", async () => {
+  await save("again-and-again-demo.ro", "Real-Pass-1");
+  const tab = await open("again-and-again-demo.ro/waits");
+  await tab.evaluate(() => { window.times = 0; pw.addEventListener("change", () => times++); });
+  await click(tab.locator("#pw"));
+  await tab.locator(".panel .row").waitFor();
+  await tab.waitForTimeout(SIGHT);
+  await press(tab, "ArrowDown");
+  await tab.evaluate(() => g.contentWindow.postMessage(-200, "*"));
+  await tab.waitForTimeout(100);
+  for (let i = 0; i < 40; i++) await tab.keyboard.down("Enter").then(() => tab.waitForTimeout(35)); // about as often as Windows does it
+  assert.deepEqual([await passwords(tab), await tab.evaluate(() => times), asked()], [["Real-Pass-1"], 1, false]);
+  await tab.keyboard.up("Enter");
   await tab.close();
 });
 
@@ -3738,16 +4392,19 @@ await test("a page that listens first in its own window or frame cannot lend a h
       await over(all);
     }
     // They have pressed a key, and a program presses the next ones.
-    {
+    for (const [what, ...keys] of [["when a key goes up", ["ArrowDown", "keyup"], ["Enter", "keyup"]], ["when one goes up and the next one down", ["ArrowDown", "keyup"], ["Shift", "keydown"], ["Enter"]]]) {
       const all = await visit();
-      const { there, inside, keep } = all;
+      const { tab, there, inside, keep } = all;
       await click(inside.locator("#pw"));
       await press(there, "Shift");
       await there.waitForTimeout(SIGHT);
-      await keep("keyup");
-      for (const key of ["ArrowDown", "Enter"]) await there.keyboard.press(key);
+      for (const [key, ...names] of keys) {
+        await tab.evaluate(() => void keeps.splice(0));
+        await keep(...names);
+        await there.keyboard.press(key);
+      }
       await there.waitForTimeout(700);
-      assert.deepEqual([await passwords(inside), asked()], [[""], true], `a ${way} that hides when a key goes up`);
+      assert.deepEqual([await passwords(inside), asked()], [[""], true], `a ${way} that hides ${what}`);
       await over(all);
     }
     // Where nothing is hidden, a hand gets it as ever.
@@ -3786,7 +4443,7 @@ await test("a page that only gets another root is heard as before", async () => 
 });
 
 await test("once the list is gone, nothing of it goes on", async () => {
-  await save("over-demo.ro", "Real-Pass-1");
+  await save("ends-demo.ro", "Real-Pass-1");
   const pictures = (tab, ms) => calls(tab, ms, "requestAnimationFrame");
   for (const [way, path, does] of [
     ["the form goes", "box/0", () => { d.innerHTML = "<p>You are in</p>"; }],
@@ -3800,7 +4457,7 @@ await test("once the list is gone, nothing of it goes on", async () => {
       take();
     }],
   ]) {
-    const tab = await open(`over-demo.ro/${path}`);
+    const tab = await open(`ends-demo.ro/${path}`);
     if (path === "box/0") await click(tab.locator("#go"));
     await click(tab.locator("#pw"));
     await tab.locator(".panel .row").waitFor();
@@ -4102,6 +4759,23 @@ await test("the keys choose only for somebody who went to the field", async () =
   await other.close();
 });
 
+await test("a list that is open shows nobody's name any more once CTRL is locked", async () => {
+  await save("locks-demo.ro", "Real-Pass-1");
+  const tab = await open("locks-demo.ro/corner");
+  await click(tab.locator("#pw"));
+  const list = tab.locator(".panel");
+  await list.getByText("martin").waitFor();
+  await engine("lock");
+  try {
+    await list.getByText("Unlock CTRL").waitFor();
+    assert.equal(await list.getByText("martin").count(), 0);
+  } finally {
+    await engine("unlock", MASTER);
+  }
+  await list.getByText("martin").waitFor();
+  await tab.close();
+});
+
 await test("whoever unlocks CTRL from the list can go on with the keys", async () => {
   await save("unlocks-demo.ro", "Real-Pass-1");
   for (const how of ["the mouse", "the keys"]) {
@@ -4266,7 +4940,7 @@ await test("a login can be chosen with the keys on a touch screen, after a finge
   for (const [how, path, key] of [["a touch screen", "login", "Tab"], ["a touch screen, and ads", "ads", "Shift+Tab"], ["a finger", "login"], ["the mouse over a frame", "keyed", "Tab"]]) {
     const tab = await open(`keyed-demo.ro/${path}`);
     const cdp = await context.newCDPSession(tab);
-    if (path === "keyed") await rest(tab, SPOT);
+    if (path === "keyed") await rest(tab, SPOT).then(() => tab.waitForTimeout(SIGHT)); // it has been there for a while
     else {
       await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
       assert.equal(await tab.evaluate(() => navigator.maxTouchPoints), 5);

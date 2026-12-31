@@ -294,22 +294,37 @@ of an extension, and it is the first place where a program that steals passwords
    `background.ts`, `tells` in `Hand`). The worker keeps what each of them said, because one can be
    gone when it matters, and a page that goes says it once more (`left`). It also makes the pause
    between two questions, because a page can call off every timer that is set in it. The pages
-   around a list also say since when the frame that leads to it stands still, which `watch.ts`
-   looks after. Somebody who works on this computer from a phone lets go of every key at once, like
-   a program. `afar` knows them by their rhythm. What somebody presses in the list or in a notice
-   also comes from `Hand`, before the page hears of it (`Drawn`), and so does every key (`first`).
-   When a page writes itself anew, the browser forgets who listens there, so `Hand` and the page
-   script begin again, and the list and the notice listen anew each time that they come up. The
-   page may listen before them from then on, so `did` never says yes there and CTRL asks in its own
-   window. What the browser says of a field lies above all that. `Hand` hears when that comes for
-   the first time (`wrong`), but not of a field in a shadow root or in a frame. So for a list in
-   the page that holds all the others `alone` in `overlay.ts` takes its place again and again from
-   the start, and anywhere else from that first time on, because the browser can bring it back,
-   also for a field that is right or gone whenever CTRL looks. The browser scrolls to whatever
-   takes that place. In a page that moves nothing, because it covers all of it. In a frame it
-   stands in the middle of the list, and while somebody scrolls or has the mouse elsewhere, it
-   waits until the browser speaks again. So it does in any page where nobody has done anything for
-   twenty seconds, because all this is work for the browser.
+   around a list also say since when the frame that leads to it stands still, which `watch.ts` looks
+   after. A page can also bring a frame in the very press and take it away in it, and then no page
+   heard of that. But whenever something moves in a page, the browser says when somebody last
+   pressed a button or a key in it or in a frame of the same process, also in one that is gone. So
+   `felt.ts` moves a spot that nobody can see: as long as the next keys are for the list, in that
+   list and in the pages of its site around it, and when somebody chooses with them, for a moment in
+   every other one where the mouse was or a finger can have been (`feels` in `Hand`). It comes
+   only with a list (`listed`), because no page is to see it where CTRL has nothing to show. In the
+   page of the list it lies behind what that shows, because some pages draw their form anew with
+   everything that comes in. A press of which no page has heard takes the keys from the list, and so
+   does a silence of the browser before a key (`pick`). It also takes a field that somebody leaves
+   after writing in it for a key (`changes`). Of another window or tab, and of another page in
+   this one, nobody can say what somebody pressed there. So `Hand` says when somebody leaves the
+   page and when they come back (`leave`, `returned`), and the worker looks once whether another
+   program or CTRL itself is in front meanwhile (`away`). After anything else the keys choose
+   nothing until somebody goes to the field again, or CTRL asks (`strayed` in `content.ts`).
+   Somebody who works on this computer from a phone lets go of every key at once, like a program.
+   `afar` knows them by their rhythm. What somebody presses in the list or in a notice also comes
+   from `Hand`, before the page hears of it (`Drawn`), and so does every key (`first`). When a
+   page writes itself anew, the browser forgets who listens there, so `Hand` and the page script
+   begin again, and the list and the notice listen anew each time that they come up. The page may
+   listen before them from then on, so `did` never says yes there and CTRL asks in its own window.
+   What the browser says of a field lies above all that. `Hand` hears when that comes for the
+   first time (`wrong`), but not of a field in a shadow root or in a frame. So for a list in the
+   page that holds all the others `alone` in `overlay.ts` takes its place again and again from the
+   start, and anywhere else from that first time on, because the browser can bring it back, also
+   for a field that is right or gone whenever CTRL looks. The browser scrolls to whatever takes
+   that place. In a page that moves nothing, because it covers all of it. In a frame it stands in
+   the middle of the list, and while somebody scrolls or has the mouse elsewhere, it waits until
+   the browser speaks again. So it does in any page where nobody has done anything for twenty
+   seconds, because all this is work for the browser.
 2. The worker remembers the mark for ten minutes per tab, because a page that has
    just opened shows none yet. Tabs of one group count together.
 3. A login that such a tab wants becomes a question (`asks.ts`). It opens

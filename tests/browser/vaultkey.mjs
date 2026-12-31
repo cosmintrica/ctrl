@@ -121,8 +121,8 @@ const openWindow = async (page, name, press) => {
 const password = (within) => within.getByLabel("Master password", { exact: true });
 
 await test("a phone and a computer share a vault", async () => {
+  await engine("setSettings", { lockAfter: 0 }); // nobody touches the keyboard here
   await engine("create", MASTER);
-  await engine("setSettings", { lockAfter: 0 });
   await engine("save", { kind: "login", title: "Shop", url: "https://shop.example", username: "ana", secret: "Kept-On-A-1!", tags: [] });
   github.state.older.token = OLDER;
   await engine("connectSync", "me/older-vault", OLDER);

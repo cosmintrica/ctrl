@@ -148,10 +148,10 @@ such as a real Mac.
 
 The same sources always give the same files, to the last byte. So you can build CTRL and compare.
 You need [Node](https://nodejs.org) 22.12 or newer and [pnpm](https://pnpm.io) 10. Take the version
-that you downloaded, here 2.9.0:
+that you downloaded, here 2.9.1:
 
 ```sh
-git clone --branch v2.9.0 https://github.com/cosmintrica/ctrl
+git clone --branch v2.9.1 https://github.com/cosmintrica/ctrl
 cd ctrl
 pnpm install --frozen-lockfile
 node scripts/build.mjs
@@ -160,13 +160,13 @@ node scripts/build.mjs
 Then compare the file that you made with the one from Releases. On Windows, in PowerShell:
 
 ```powershell
-Get-FileHash dist\ctrl-extension-2.9.0.zip, "$HOME\Downloads\ctrl-extension-2.9.0.zip"
+Get-FileHash dist\ctrl-extension-2.9.1.zip, "$HOME\Downloads\ctrl-extension-2.9.1.zip"
 ```
 
 On a Mac (and on Linux with `sha256sum` in place of `shasum -a 256`):
 
 ```sh
-shasum -a 256 dist/ctrl-extension-2.9.0.zip ~/Downloads/ctrl-extension-2.9.0.zip
+shasum -a 256 dist/ctrl-extension-2.9.1.zip ~/Downloads/ctrl-extension-2.9.1.zip
 ```
 
 Both lines have to show the same hash. To compare the folder that your browser runs CTRL from, after
@@ -184,7 +184,7 @@ With the [command line of GitHub](https://cli.github.com) you can ask where a fi
 wants you to sign in first, with `gh auth login`:
 
 ```sh
-gh attestation verify ctrl-extension-2.9.0.zip --repo cosmintrica/ctrl
+gh attestation verify ctrl-extension-2.9.1.zip --repo cosmintrica/ctrl
 ```
 
 ## Develop

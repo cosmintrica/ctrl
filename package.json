@@ -1,7 +1,7 @@
 {
   "name": "ctrl",
   "private": true,
-  "version": "2.9.0",
+  "version": "2.9.1",
   "type": "module",
   "description": "One encrypted place for every account, API key and expiry date. Browser extension and PWA.",
   "license": "GPL-3.0-only",

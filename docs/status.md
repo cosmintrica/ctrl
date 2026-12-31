@@ -1,11 +1,11 @@
 # Where CTRL stands
 
-As of December 30, 2026. What changed from one version to the next is in the
+As of December 31, 2026. What changed from one version to the next is in the
 [changelog](../CHANGELOG.md).
 
 ## What is tested
 
-At 2.9.0 there were 961 unit tests and 341 checks with the real extension in a hidden browser, the
+At 2.9.1 there were 961 unit tests and 356 checks with the real extension in a hidden browser, the
 same in Edge and in Chrome on Windows. The sites, the other programs and GitHub are stand-ins on the
 same computer.
 
@@ -28,7 +28,7 @@ same computer.
   sideways scrolling, on a computer, in half a window, in the small window and on phones from 320 to
   430 pixels, in black and in silver.
 
-Most rules were also taken out one by one, about 500 of them. For each a test failed, except for a
+Most rules were also taken out one by one, more than 500 of them. For each a test failed, except for a
 few that a second rule covers.
 
 With an invented login that was never sent, CTRL reads the real login pages of GitHub, Google,
@@ -65,6 +65,16 @@ outside has audited CTRL.
 - **Who is signed in:** 189 pages made to fool it. At first most of them gave the name of somebody
   else, so CTRL now looks in few places and only proposes a name. Six of those pages still get a
   wrong one, such as a mailbox that several people share.
+- **What somebody presses elsewhere, after 2.9.0 was out:** a small game that a page opened in
+  another window or tab, and closed again, could still lead the next keys to its list. So could
+  another page in the same tab, and a message of the browser. Whoever comes back from there now goes
+  to the field again, or CTRL asks. All the rules about such presses were taken out once more, one
+  by one, and for four of them no test failed. But without two of those, a page that keeps the
+  browser busy got the login after all. So all four stay, and that page is in the tests now. Then a
+  page brought its game in the very press and took it away in it, so that no page heard of that. The
+  browser knows of it, so CTRL asks the browser now. At first that also kept the login from people
+  who had just typed their name, on any page that takes a moment for each key. That is in the tests
+  as well.
 
 These are repaired, and most repairs have a test. What could not be repaired is in
 [security.md](security.md#what-it-cannot-protect).
